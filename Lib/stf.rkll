@@ -63,7 +63,7 @@
     {
         (if (inside char stf.table)
             (pass)
-            (raise "Invalid STF text")
+            (raise (join " " "Invalid STF char: " char ))
         )
     })
     (return 1)
@@ -90,6 +90,10 @@
     (set "ret" [])
     (for "n" text
     {
+        (if (| (< n 0) (> n (len stf.table) ) )
+            (raise "Invalid STF number")
+            (pass)
+        )
         (if (== "number" (type n))
             (pass)
             (raise "Invalid RLL number")

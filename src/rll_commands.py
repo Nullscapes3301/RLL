@@ -98,7 +98,7 @@ class Command(BaseRllObj):
             if isinstance(ret, RllType):
                 return ret
             else:
-                return rll_number(0)
+                return _vm.rllify(ret)
         else:
             _original_globals = _vm.globals.copy()
             try:
@@ -118,6 +118,19 @@ class Command(BaseRllObj):
                 _vm.globals.update(_original_globals)
 
             return ret
+
+class DllCommand:
+    def __init__(self, func):
+        self.func = func
+    def __call__(self, *rargs):
+        args = []
+        for arg in rargs:
+            args.append(
+                _vm.rllyfi(
+                    _vm.rll_eval(arg)
+                )
+            )
+        return _vm.rllify(self.func(*args))
 
 commands = {
 

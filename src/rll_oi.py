@@ -30,8 +30,10 @@ import os
 import rll_vars as rll_vars
 from lexer import lexer
 from parser import parser
-from rll_commands import commands,__set__,__unset__
+from rll_commands import __set__,__unset__,commands,DllCommand
 from rll_types import *
+from ctypes import CDLL, c_char_p
+import re
 import decimal
 import json
 
@@ -145,6 +147,7 @@ SOFTWARE.\
         self.actual = "<root>"
 
         __set__(self)
+        getvm(self)
 
         class NoneError(BrokenPipeError): pass  # Error imposible de obtener hecho para que se
                                                 # pueda aislar la ejecucion sin quitar el try.
@@ -184,6 +187,7 @@ At file:
             exit_code =  1
         finally:
             __unset__(self)
+            notvm()
 
         return exit_code
 
@@ -202,18 +206,7 @@ At file:
             return rll_number(0)
 
     def rllyfi(self, typed):
-        if isinstance(typed, rll_string):
-            return str(typed)
-        elif isinstance(typed, rll_number):
-            try:
-                tung = int(typed)
-            except:
-                tung = float(str(typed))
-            return tung
-        elif isinstance(typed, rll_dict):
-            return dict(typed)
-        elif isinstance(typed, rll_array):
-            return list(typed)
+        return typed.__pypy__()
 
     def rll_include(self, _ModuleName):
         # stdlib_path no se usa aqui, se usa dentro del comando import
@@ -226,15 +219,21 @@ At file:
         if os.path.isdir(_ModuleName):
             _ModuleName = os.path.join(_ModuleName, "__init__.rkll")
         else:
+            old = _ModuleName
             if not _ModuleName.endswith(".rkll"):
                 _ModuleName = _ModuleName + ".rkll"
+            if not os.path.exists(_ModuleName):
+                _ModuleName = old + ".rdll"
 
         if not os.path.exists(self.stdlib_path) and self.stdlib_path in _ModuleName:
             raise ImportError(f"This instance of RLL doesn't have a valid stdlib directory: {self.stdlib_path}")
 
         try:
-            with open(_ModuleName, encoding="utf-8") as file:
-                rll_code = file.read()
+            if _ModuleName.endswith(".rkll"):
+                with open(_ModuleName, encoding="utf-8") as file:
+                    rll_code = file.read()
+            else: # termina en rdll
+                rll_code = None
         except FileNotFoundError:
             if os.path.basename(_ModuleName).endswith(".rkll"):
                 nn = os.path.basename(_ModuleName)[:-5]
@@ -244,23 +243,32 @@ At file:
 
         self.imports.append(_ModuleName)
 
-        l = self.lexer(rll_code)
-        code = self.parser(l)
+        if rll_code is None:
+            dll = CDLL(_ModuleName)
+            funcs = (c_char_p * 2).in_dll(dll, "_rll_funcs")
+            for func in funcs:
+                if func is None:
+                    break
+                func = func.decode()
+                self.locals[func] = DllCommand(getattr(dll, func))
+        else:
+            l = self.lexer(rll_code)
+            code = self.parser(l)
 
-        self.globals["__imod__"] = rll_number( int( self.globals["__imod__"]) + 1 )
-        oldf = self.file
-        self.file = os.path.abspath(_ModuleName)
-        self.globals["__file__"] = rll_string(self.file)
-
-        try:
-            for p in code:
-                self.rll_eval(p)
-        except:
-            self.imports.pop()
-        finally:
-            self.globals["__imod__"] = rll_number( int(self.globals["__imod__"]) - 1 )
-            self.file = oldf
+            self.globals["__imod__"] = rll_number( int( self.globals["__imod__"]) + 1 )
+            oldf = self.file
+            self.file = os.path.abspath(_ModuleName)
             self.globals["__file__"] = rll_string(self.file)
+
+            try:
+                for p in code:
+                    self.rll_eval(p)
+            except:
+                self.imports.pop()
+            finally:
+                self.globals["__imod__"] = rll_number( int(self.globals["__imod__"]) - 1 )
+                self.file = oldf
+                self.globals["__file__"] = rll_string(self.file)
 
     def rll_eval(self, code):
         """

@@ -23,6 +23,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 
+_vm = None
+
+def getvm(vm):
+    global _vm
+    _vm = vm
+
+def notvm():
+    global _vm
+    _vm = None
+
 from decimal import Decimal, DivisionByZero
 
 class BaseRllObj:pass
@@ -184,10 +194,19 @@ class rll_array(RllType):
         ret = ret[:-1] # quitar el espacio que sobra
         ret += "]"
         return ret
+    def __pypy__(self):
+        ret = []
+        for elem in self.__data__:
+            ret.append(
+                _vm.rllyfi(elem)
+            )
+        return ret
 class rll_string(RllType):
     def __init__(self, data):
         super().__init__("string", data)
     def __repr__(self):
+        return self.__data__
+    def __pypy__(self):
         return self.__data__
 class rll_number(RllType):
     def __init__(self, rdata):
@@ -198,6 +217,11 @@ class rll_number(RllType):
         return str(self.__data__)
     def __iter__(self):
         raise TypeError("number is not iterable")
+    def __pypy__(self):
+        try:
+            return int(self.__data__)
+        except:
+            return float(str(self.__data__))
 class rll_dict(RllType):
     def __init__(self, data):
         super().__init__("dict", data)
@@ -207,5 +231,14 @@ class rll_dict(RllType):
             ret += ("(" + repr(x) + " " + repr(self.__data__[x]) + ")" + " ")
         ret = ret[:-1] # quitar el espacio extra
         ret += ")"
+        return ret
+    def __pypy__(self):
+        ret = {}
+        for key in self.__data__:
+            ret[
+                _vm.rllyfi(key)
+            ] = _vm.rllyfi(
+                self.__data__[key]
+            )
         return ret
 class rll_malloc(RllType):pass

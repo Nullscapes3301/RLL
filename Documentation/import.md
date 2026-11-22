@@ -34,13 +34,14 @@ dentro de main.rkll es posible hacer
 (include "funciones")
 (include "externos/otros")
 ```
+
 ## Sabes si estas siendo importado
 
 Nota: En este texto se referira como "importar" a la accion de importar o incluir
 
 Si tienes un script que debe hacer algo solo cuando no es importado, se puede, hay una variable especial que es `__imod__` que significa Inside Module, que es un entero que puede variar en numero de 0 a un numero superior si no se modifica por el programa, funciona de la siguiente manera:
 
-En el script principal \_\_imod__ vale el numero 0, si importas por ejemplo booleans, este modulo tendra \_\_imod__ en 1, cada importacion suma 1 y cuando se termina de importar le resta 1, asi mientras mas abajo este el arbol, mas alto sera este numero.
+En el script principal \_\_imod\_\_ vale el numero 0, si importas por ejemplo booleans, este modulo tendra \_\_imod__ en 1, cada importacion suma 1 y cuando se termina de importar le resta 1, asi mientras mas abajo este el arbol, mas alto sera este numero.
 
 ## Importar el interprete
 
@@ -51,3 +52,8 @@ A diferencia de Python donde puedes importar *sys* que te permite modificar deta
 Nota: En este texto se referira como "importar" a la accion de importar o incluir
 
 En RLL include e import guardan los modulos que hayas importado previamente, si importas el mismo modulo otra vez simplemente no va a pasar nada.
+
+## Nuevo en RLL 2.00
+
+Ahora puedes importar funciones de C directamente de unas DLL's con la extension `*.rdll`,
+Los valores de C que retorna la funcion se transformaran a valores de RLL. Pero no puedes simplemente declarar funciones, tienes que seguir las instrucciones en `Documentation/rdll.md`
