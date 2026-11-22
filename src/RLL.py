@@ -102,13 +102,30 @@ Options:
         oi = RllOi(file="<rll-repl>",abspath=False)
         oi.globals["__argv__"] = rll_array([])
         oi.globals["__ps1__"] = rll_string(">>> ")
-        if len(argv) > 1 and "-nb" in argv:
+        oi.globals["__ps2__"] = rll_string("... ")
+        def os(string):
+            tt = oi.lexer(string)
+            num = 0
+            for x in tt:
+                if x[0] == "char":
+                    if x[1] in ["(", "[", "{"]:
+                        num += 1
+                    elif x[1] in [")", "]", "}"]:
+                        num -= 1
+            return num > 0
+        if "-nb" in argv:
             pass
         else:
             print(f"RLL version {vars['__version__']} on {sys.platform} by {vars["__author__"]}")        
         while True:
             try:
-                tung =input(str(oi.globals["__ps1__"]))
+                tung = input(oi.globals["__ps1__"])
+                if os(tung):
+                    while True:
+                        tng = input(oi.globals["__ps2__"])
+                        if tng.strip() == "":
+                            break
+                        tung += tng
                 oi.prompt = tung
                 oi() # __call_ ejecuta el prompt
             except EOFError:

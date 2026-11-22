@@ -5,8 +5,8 @@ tempCodeRunnerFile*
 *.exe
 *.c
 *.asm
-*temp*
-*tmp*
+temp*
+tmp*
 
 # Python cache
 __pycache__/

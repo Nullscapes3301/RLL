@@ -18,11 +18,5 @@
 ; OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ; SOFTWARE.
 
-(macro "raiseerror"
-    (raise "Hashlib musn't be imported directly")
-)
 
-(if (¬ __imod__)
-    (raiseerror)
-    (pass)
-)
+(raise "Hashlib musn't be imported directly")

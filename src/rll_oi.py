@@ -255,6 +255,8 @@ At file:
         try:
             for p in code:
                 self.rll_eval(p)
+        except:
+            self.imports.pop()
         finally:
             self.globals["__imod__"] = rll_number( int(self.globals["__imod__"]) - 1 )
             self.file = oldf

@@ -48,7 +48,7 @@ class Manifest(BaseRllObj):
         return iter(self.__dict__.keys())
 
 class RllType(BaseRllObj):
-    def __init__(self, rdata):
+    def __init__(self, name, rdata):
     
         self.__types__ = [
             str,
@@ -64,6 +64,7 @@ class RllType(BaseRllObj):
             raise ValueError(f"Invalid data type included at a RllType, expected {str} or {list} or {Decimal} or {dict}, {type(rdata)} founded")
 
         self.__data__ = rdata
+        self.__name__ = name
 
     def __repr__(self):
         return repr(self.__data__)
@@ -111,7 +112,7 @@ class RllType(BaseRllObj):
             elif key == 0:
                 raise IndexError("Invalid index: 0 (if you are trying to get the first element use 1 instead of 0)")
             else:
-                return self.__data__[int(key)]
+                k = int(key)
         self.__data__[k] = value
 
     def __delitem__(self, key):
@@ -124,7 +125,7 @@ class RllType(BaseRllObj):
             elif key == 0:
                 raise IndexError("Invalid index: 0 (if you are trying to get the first element use 1 instead of 0)")
             else:
-                return self.__data__[int(key)]
+                k = int(key)
         del self.__data__[k]
 
     def __iter__(self):
@@ -174,6 +175,8 @@ class RllType(BaseRllObj):
          return self.__data__.__hash__()
 
 class rll_array(RllType):
+    def __init__(self, data):
+        super().__init__("array", data)
     def __repr__(self):
         ret = "["
         for x in self.__data__:
@@ -182,16 +185,22 @@ class rll_array(RllType):
         ret += "]"
         return ret
 class rll_string(RllType):
+    def __init__(self, data):
+        super().__init__("string", data)
     def __repr__(self):
         return self.__data__
 class rll_number(RllType):
     def __init__(self, rdata):
         if isinstance(rdata, bool):
             rdata = int(rdata)
-        super().__init__(Decimal(str(rdata)))
+        super().__init__("number",Decimal(str(rdata)))
     def __repr__(self):
         return str(self.__data__)
+    def __iter__(self):
+        raise TypeError("number is not iterable")
 class rll_dict(RllType):
+    def __init__(self, data):
+        super().__init__("dict", data)
     def __repr__(self):
         ret = "(dict "
         for x in self.__data__.keys():
