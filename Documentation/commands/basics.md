@@ -103,18 +103,6 @@ salida:
 Hola mundo!
 ```
 
-## execo
-
-Hace lo mismo que `exec` pero con una diferencia importantisima. En un entorno completamente aislado del programa principal, por ejemplo
-
-```rll
-(set "x" 0)
-(exec "(print x)")
-(execo "(print x)")
-```
-
-El `exec` funcionara y mostrara 0, pero `execo` lo ejecutara aislado y dara error porque no encontara la variable "x".
-
 ## eval
 
 Recibe un array y lo ejecuta en el formato del AST, por ejemplo
@@ -122,10 +110,6 @@ Recibe un array y lo ejecuta en el formato del AST, por ejemplo
 ```rll
 (eval ["print" "Hola mundo!"])
 ```
-
-## evalo
-
-Es `eval` pero en un entorno completamente aislado.
 
 ## vars
 

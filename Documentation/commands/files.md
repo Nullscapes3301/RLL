@@ -7,3 +7,5 @@
 Si el modo es "r" la funcion retornara el texto del contenido del archivo en ignorara el argumento de contenido de escritura.
 Si el modo es "w" la funcion escribira el tercer argumento dentro del archivo
 Si el modo es "w+" la funcion añadira el tercer argumento al archivo
+
+Advertencia: abre en codificacion utf-8 cosa que es incambiable

@@ -28,8 +28,6 @@
         (set "n" (// n 2))
     })
     (return
-        (joinl " "
-            (reverse ret)
-        )
+        (reverse ret)
     )
 })

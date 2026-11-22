@@ -1,0 +1,12 @@
+(macro "breakpoint"
+{
+    (print "Variables:")
+    (for "v" (vars)
+        (print "    Variable: " v " has the value: " (getelem v (vars)))
+    )
+    (print "Funcions:")
+    (for "f" (funcs)
+        (print "    Funcion: " f)
+    )
+    (input "Press enter to continue...")
+})

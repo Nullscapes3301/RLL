@@ -45,5 +45,5 @@ vars = {
     "...": rll_number(0),
     # Se modifica en el interprete
     "stdlib_path": None,
-    "__file__": None
+    "__file__": "<¿?>"
 }

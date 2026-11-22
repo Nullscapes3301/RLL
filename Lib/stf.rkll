@@ -77,7 +77,7 @@
     (for "char" (str text)
     {
         (append
-            (where char stf.table)
+            (- (where char stf.table) 1) ; restar uno porque por ejemplo el espacio es 0x00 no 0x01
             ret
         )
     })
@@ -95,7 +95,7 @@
             (raise "Invalid RLL number")
         )
         (append
-            (getelem n stf.table)
+            (getelem (+ n 1) stf.table) ; recuperar el indice real
             ret
         )
     })

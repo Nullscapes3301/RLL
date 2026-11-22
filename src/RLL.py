@@ -136,8 +136,12 @@ Options:
         except IndexError:
             print("Not enough arguments")
             sys.exit(1)
+        except KeyError:
+            print("Unexistent key")
+            sys.exit(1)
         with open(wwwww, "w", encoding="utf-8") as f:
             json.dump(dict(wwww), f)
+        print(f"Changed key '{argv[2]}' -> '{argv[3]}'")
 
     case "--t":
         tmp = RllOi()
@@ -147,6 +151,9 @@ Options:
             del wwww[argv[2]]
         except IndexError:
             print("Not enough arguments")
+            sys.exit(1)
+        except KeyError:
+            print("Unexistent key")
             sys.exit(1)
         with open(wwwww, "w", encoding="utf-8") as f:
             json.dump(dict(wwww), f)

@@ -511,14 +511,6 @@ def main(_Code):
         _vm.rll_eval(p)
     """),
 
-"execo": Command(
-    geval=1,
-    aevalcode="""
-def main(_Code):
-    rll_code = str(_Code)
-    _vm.__class__(prompt=rll_code)()
-    """),
-
 "eval": Command(
     geval=1,
     aevalcode="""
@@ -528,23 +520,12 @@ def main(_Code):
     _vm.rll_eval(list(_Code))
     """),
 
-"evalo": Command(
-    geval=1,
-    aevalcode="""
-def main(_Code):
-    if not isinstance(_Code, rll_array):
-        raise TypeError("eval uses list")
-    _t = _vm.__class__()
-    _t.rll_eval(list(_Code))
-    """),
-
-
 "import": Command(
     geval=1,
     aevalcode=r"""
 def main(_ModuleName):
     if _vm.stdlib_path is None:
-        raise ImportError("Cannot se the stdlib")
+        raise ImportError("Cannot see the stdlib")
     ttt = _vm.stdlib_path + "\\" + str(_ModuleName)
     _vm.rll_include(ttt)
     """),
@@ -639,6 +620,22 @@ def main(_File, _Mode, _WriteThis=""):
         open(str(_File), "w", encoding="utf-8").write(str(_WriteThis))
     elif _Mode == rll_string("w+"):
         open(str(_File), "w+", encoding="utf-8").write(str(_WriteThis))
+"""
+),
+
+"openw": Command(
+    geval=-1,
+    aevalcode="""
+def main(_File, _Mode, _WriteThis=()):
+    if _Mode == rll_string("r"):
+        with open(str(_File), "rb") as f:
+            return [rll_number(x) for x in f.read()]
+    elif _Mode == rll_string("w"):
+        with open(str(_File), "wb") as f:
+            f.write(bytes(_WriteThis))
+    elif _Mode == rll_string("w+"):
+        with open(str(_File), "wb+") as f:
+            f.write(bytes(_WriteThis))
 """
 ),
 
