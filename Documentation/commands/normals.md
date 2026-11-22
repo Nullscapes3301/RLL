@@ -6,7 +6,7 @@ Recibe un solo argumento que puede ser una array o un string y retornara siempre
 
 ```rll
 (print (len "Hola" ) )
-(print (len (list 10 20 30) ) )
+(print (len [10 20 30] ) )
 ```
 
 salida:
@@ -23,7 +23,7 @@ recibe un unico argumento de cualquier tipo y retorna un string con el nombre, p
 ```rll
 (print (type 123 ) )
 (print (type "123" ) )
-(print (type (list 1 2 3) ) )
+(print (type [1 2 3] ) )
 ```
 
 salida:

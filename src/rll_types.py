@@ -23,7 +23,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 
-from decimal import Decimal
+from decimal import Decimal, DivisionByZero
 
 class BaseRllObj:pass
 
@@ -69,7 +69,7 @@ class RllType(BaseRllObj):
         return repr(self.__data__)
     
     def __str__(self):
-        return str(self.__data__)
+        return repr(self)
 
     def __int__(self):
         return int(self.__data__)
@@ -100,12 +100,6 @@ class RllType(BaseRllObj):
                 raise IndexError("Invalid index: 0 (if you are trying to get the first element use 1 instead of 0)")
             else:
                 return self.__data__[int(index)]
-
-    def _repr(self):
-        if isinstance(self, rll_string):
-            return f'"{self.__data__}"'
-        else:
-            return repr(self.__data__)
 
     def __setitem__(self, key, value):
         if isinstance(self.__data__, dict):
@@ -179,14 +173,30 @@ class RllType(BaseRllObj):
     def __hash__(self):
          return self.__data__.__hash__()
 
-class rll_array(RllType):pass
-class rll_string(RllType):pass
+class rll_array(RllType):
+    def __repr__(self):
+        ret = "["
+        for x in self.__data__:
+            ret += (repr(x) + " ")
+        ret = ret[:-1] # quitar el espacio que sobra
+        ret += "]"
+        return ret
+class rll_string(RllType):
+    def __repr__(self):
+        return self.__data__
 class rll_number(RllType):
     def __init__(self, rdata):
         if isinstance(rdata, bool):
             rdata = int(rdata)
         super().__init__(Decimal(str(rdata)))
     def __repr__(self):
-         return str(self.__data__)
-class rll_dict(RllType):pass
+        return str(self.__data__)
+class rll_dict(RllType):
+    def __repr__(self):
+        ret = "(dict "
+        for x in self.__data__.keys():
+            ret += ("(" + repr(x) + " " + repr(self.__data__[x]) + ")" + " ")
+        ret = ret[:-1] # quitar el espacio extra
+        ret += ")"
+        return ret
 class rll_malloc(RllType):pass

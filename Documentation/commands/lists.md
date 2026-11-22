@@ -48,8 +48,8 @@ Recibe un indice o clave y junto con el objeto que se quiere mutar. Por ejemplo
 imprime
 
 ```text
-[1, 2, 3]
-[2, 3]
+[1 2 3]
+[2 3]
 ```
 
 Pero ojo, no retorna el valor
@@ -67,8 +67,8 @@ recibe dos argumentos, un dato para añadir *al final de la lista* y la lista. E
 salida:
 
 ```text
-array(10,20,30,40)
-array(10,20,30,40)
+[10 20 30 40]
+[10 20 30 40]
 ```
 
 ## pop
@@ -85,7 +85,7 @@ funciona practicamente igual que el pop de python, recibe un unico argumento que
 salida:
 
 ```rll
-array(1,2,3)
+[1 2 3]
 3
-array(1,2)
+[1 2]
 ```

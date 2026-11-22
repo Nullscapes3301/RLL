@@ -16,7 +16,7 @@ solo se va a ejecutar una vez porque la expresion retorno un valor verdadero. No
 Una de las funciones mas importantes permite iterar en los tipos de string y array(number no es iterable) al igual que `while` no retorna nada. Recibe tres argumentos, el nombre de la variable donde se guarda el valor, el dato a iterar y finalmente el codigo a ejecutar.
 
 ```rll
-(for "i" (list "Hola" "mundo" "!") (print i) )
+(for "i" ["Hola" "mundo" "!"] (print i) )
 ```
 
 va a imprimir

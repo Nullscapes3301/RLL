@@ -27,6 +27,7 @@ Al igual que un array, en RLL los strings son iterables y en base 1 con el mismo
 ```
 
 retornara el caracter "o", obtener un elemto de un string siempre va a dar un string de longitud 1.
+Por lo tanto, si iteras un string va recorrer cada caracter individual.
 
 ## Añadir/quitar caracteres
 

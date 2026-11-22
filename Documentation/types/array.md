@@ -54,6 +54,12 @@ Pero ojo, append no retorna la lista con el nuevo valor, lo que hace es cambiar 
 (print lista)
 ```
 
+imprime
+
+```text
+[10 20 30]
+```
+
 ## Quitar elementos
 
 Para quitar un elemento de una lista se usa el comando `pop` y quita y retorna el ultimo elemento de la lista, al igual que append actualiza la lista.

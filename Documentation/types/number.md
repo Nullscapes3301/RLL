@@ -43,6 +43,7 @@ Es practicamente lo mismo:
 
 Los decimales si o si se escriben con punto, en caso de poner una coma el lenguaje no lo va a interpretar como un decimal y va a tener un comportamiento indefinido.
 
-## Mas
+## Iterar
 
-Para mas operaciones relacionadas con numeros se puede usar el modulo `math`, vea las definiciones de las funciones `math` en /Documentation/modules/math.md
+Los `number` no son iterables
+

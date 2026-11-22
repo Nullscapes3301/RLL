@@ -18,9 +18,9 @@
 ; OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ; SOFTWARE.
 
-(import "sha256/bitwise")
-(import "sha256/sigmas")
+(import "hashlib/sha256/bitwise")
+(import "hashlib/sha256/sigmas")
 (import "utf8")
-(import "sha256/constants")
+(import "hashlib/sha256/constants")
 (import "range")
-(import "sha256/sha256")
+(import "hashlib/sha256/sha256")

@@ -101,7 +101,7 @@ Options:
         import sys
         oi = RllOi(file="<rll-repl>",abspath=False)
         oi.globals["__argv__"] = rll_array([])
-        oi.globals["__ps1__"] = rll_array(">>> ")
+        oi.globals["__ps1__"] = rll_string(">>> ")
         if len(argv) > 1 and "-nb" in argv:
             pass
         else:

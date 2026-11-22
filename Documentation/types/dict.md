@@ -42,3 +42,11 @@ hombre
 ## Modificar
 
 Para modificar alguna de un dict se usa el comando `setelem`
+
+## Borrar
+
+Se puede borrar una llave usando `delelem`
+
+## Iterar
+
+Al iterar con dict con for, se retornaran unicamente las llaves, no sus valores

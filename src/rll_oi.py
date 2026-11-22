@@ -32,6 +32,7 @@ from lexer import lexer
 from parser import parser
 from rll_commands import commands,__set__,__unset__
 from rll_types import *
+import decimal
 import json
 
 __all__ = ["RllOi"]
