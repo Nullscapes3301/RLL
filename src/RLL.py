@@ -152,8 +152,8 @@ Options:
         except IndexError:
             print("Not enough arguments")
             sys.exit(1)
-        except KeyError:
-            print("Unexistent key")
+        except Exception as err:
+            print(err)
             sys.exit(1)
         with open(wwwww, "w", encoding="utf-8") as f:
             json.dump(dict(wwww), f)
@@ -173,6 +173,7 @@ Options:
             sys.exit(1)
         with open(wwwww, "w", encoding="utf-8") as f:
             json.dump(dict(wwww), f)
+            print(f"Deleted key: {argv[2]}")
 
     case _:
         if os.path.isfile(opcode):

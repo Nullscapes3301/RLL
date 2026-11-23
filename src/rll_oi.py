@@ -68,10 +68,12 @@ class RllOi: # RLL Official Interpreter
                 self.manifest = json.loads(f.read())
         except (FileNotFoundError, json.JSONDecodeError):
             print("Warning: ¡RLL is running without manifest!")
-            class temp:
+            class Umanifest:
                 def __getitem__(tmp, key):
                     raise RuntimeError("Cannot read manifest")
-            self.manifest = temp()
+                def __setitem__(tmp, key, value):
+                    raise RuntimeError("Cannot read manifest")
+            self.manifest = Umanifest()
             self.manifest_path = None
 
         if isinstance(self.manifest, dict):
