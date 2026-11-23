@@ -241,4 +241,6 @@ class rll_dict(RllType):
                 self.__data__[key]
             )
         return ret
-class rll_malloc(RllType):pass
+class rll_malloc(RllType):
+    def __init__(self, data):
+        super().__init__("malloced", data)

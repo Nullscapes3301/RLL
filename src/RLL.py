@@ -115,7 +115,7 @@ Options:
         if "-nb" in argv:
             pass
         else:
-            print(f"RLL version {vars['__version__']} on {sys.platform} by {vars["__author__"]}")        
+            print(f"RLL version {oi.globals['__version__']} on {sys.platform} by {oi.globals["__author__"]}")        
         while True:
             try:
                 tung = input(oi.globals["__ps1__"])
