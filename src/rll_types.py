@@ -188,6 +188,9 @@ class rll_array(RllType):
     def __init__(self, data):
         super().__init__("array", data)
     def __repr__(self):
+        if self.__data__ == []:
+            return "[]"     # Se pone explicitamente para evitar que ante un array vacio quite el
+                            # ultimo caracter que es "[" y termine mostrando unicamente "]"
         ret = "["
         for x in self.__data__:
             ret += (repr(x) + " ")

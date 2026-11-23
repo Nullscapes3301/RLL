@@ -182,6 +182,9 @@ Options:
                 file=opcode
             )()
         else:
-            print(f"\"{opcode}\" not a valid option or not found file.")
-            print( "If you need help, try --help or --?")
+            if opcode.startswith("--"):
+                print(f"Unknown option: {opcode}")
+                print(f"If you need help, try \"{os.path.abspath(__file__)} --help\" or \"{os.path.abspath(__file__)} --?\"")
+            else:
+                print(f"\"{opcode}\" no such file or directory")
             sys.exit(1)

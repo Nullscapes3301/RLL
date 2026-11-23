@@ -245,7 +245,7 @@ At file:
 
         if rll_code is None:
             dll = CDLL(_ModuleName)
-            funcs = (c_char_p * 2).in_dll(dll, "_rll_funcs")
+            funcs = (c_char_p).in_dll(dll, "_rll_funcs")
             for func in funcs:
                 if func is None:
                     break
