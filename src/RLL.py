@@ -116,6 +116,7 @@ Options:
             pass
         else:
             print(f"RLL version {oi.globals['__version__']} on {sys.platform} by {oi.globals["__author__"]}")        
+        exitc = 0
         while True:
             try:
                 tung = input(oi.globals["__ps1__"])
@@ -127,9 +128,16 @@ Options:
                         tung += tng
                 oi.prompt = tung
                 oi() # __call_ ejecuta el prompt
+                exitc = 0
             except EOFError:
                 break
             except KeyboardInterrupt:
+                exitc += 1
+                if exitc > 5:
+                    # Si te enojas y te da pereza escribir (exit) puedes
+                    # descargar tu ira en presionar ctrl+c cinco veces
+                    # para no retenerte en la repl para siempre
+                    raise SystemExit(0)
                 print("\nKeyboardInterrupt")
 
     case "--x":
