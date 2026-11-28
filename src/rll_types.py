@@ -40,9 +40,9 @@ class BaseRllObj:pass
 class RllErrorMsg(Exception):pass
 
 class Manifest(BaseRllObj):
-    def __init__(slf, **kwargs):
-        for x in kwargs:
-            setattr(slf, x, kwargs[x])
+    def __init__(slf, man):
+        for x in man:
+            setattr(slf, x, man[x])
     def __getitem__(self, key):
         return getattr(self, str(key))
     def keys(self):

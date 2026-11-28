@@ -46,7 +46,8 @@ class RllOi: # RLL Official Interpreter
             self,
             prompt="(pass)",
             file=None,
-            abspath=True
+            abspath=True,
+            warn=True
     ):
         self.prompt = prompt
 
@@ -65,11 +66,13 @@ class RllOi: # RLL Official Interpreter
 
         try:
             with open(self.manifest_path, "r", encoding="utf-8") as f:
-                self.manifest = json.loads(f.read())
+                self.manifest = Manifest(json.loads(f.read()))
         except (FileNotFoundError, json.JSONDecodeError):
-            print("Warning: ¡RLL is running without manifest!")
+            if warn: print("Warning: ¡RLL is running without manifest!")
             class Umanifest:
                 def __getitem__(tmp, key):
+                    raise RuntimeError("Cannot read manifest")
+                def __delitem__(self, key):
                     raise RuntimeError("Cannot read manifest")
                 def __setitem__(tmp, key, value):
                     raise RuntimeError("Cannot read manifest")

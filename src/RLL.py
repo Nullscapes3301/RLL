@@ -41,6 +41,13 @@ def wget(url):
     with urllib.request.urlopen(url) as response:
         return response.read()
 
+try:
+    oi = RllOi(warn = False)
+    if opcode is None and (oi.manifest["replab"].lower() == "true"):
+        opcode = "--repl"
+except Exception:
+    opcode = None
+
 match opcode:
     case "--help"|"--?"|None:
         print("""\
@@ -85,7 +92,7 @@ Options:
         print(f"RLL {vars['__version__']}")
 
     case "--license":
-        temp = RllOi()
+        temp = RllOi(warn=False)
         print(temp.license)
         exit()
 
@@ -135,7 +142,7 @@ Options:
                 exitc += 1
                 if exitc > 5:
                     # Si te enojas y te da pereza escribir (exit) puedes
-                    # descargar tu ira en presionar ctrl+c cinco veces
+                    # descargar tu ira en presionar ctrl+c seis veces
                     # para no retenerte en la repl para siempre
                     raise SystemExit(0)
                 print("\nKeyboardInterrupt")

@@ -18,6 +18,8 @@
 ; OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ; SOFTWARE.
 
+(import "lists")
+
 (macro "_prvars"
     (for "var" (vars)
         (print "Variable: " var " has the value: " (getelem var (vars) ) )
@@ -29,6 +31,15 @@
         (print "Funcion: " func)
     )
 )
+
+(macro "_iv"
+{
+    (set "x" (input "Variable name:") )
+    (if (inside x (vars) )
+        (print "Variable " x " has the value " (getelem x (vars))  )
+        (print "Variable not found")
+    )
+})
 
 (macro "breakpoint"
 {
@@ -45,10 +56,16 @@
             (_prfuncs)
             (pass)
         )
+        (if (== prompt "iv")
+            (_iv)
+            (pass)
+        )
         (if (== prompt "help")
             (print "breakpoint help
 v   Print variables ant their values
-f   Print functions names")
+f   Print functions names
+iv  Print the value of a specific variable
+    (do not accept the variable name directly)")
             (pass)
         )
     })
