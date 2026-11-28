@@ -127,7 +127,7 @@ Options:
                             break
                         tung += tng
                 oi.prompt = tung
-                oi() # __call_ ejecuta el prompt
+                oi() # __call__ ejecuta el prompt
                 exitc = 0
             except EOFError:
                 break
