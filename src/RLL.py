@@ -29,7 +29,6 @@ import sys
 from rll_vars import vars
 import os
 import urllib
-import urllib.error
 import urllib.request
 import json
 
@@ -132,7 +131,7 @@ Options:
                         tng = input(oi.globals["__ps2__"])
                         if tng.strip() == "":
                             break
-                        tung += tng
+                        tung += "\n" + tng
                 oi.prompt = tung
                 oi() # __call__ ejecuta el prompt
                 exitc = 0

@@ -627,28 +627,30 @@ def main(_code, arg):
     geval=-1,
     aevalcode="""
 def main(_File, _Mode, _WriteThis=""):
-    if _Mode == rll_string("r"):
-        return rll_string(open(str(_File), "r", encoding="utf-8").read())
-    elif _Mode == rll_string("w"):
-        open(str(_File), "w", encoding="utf-8").write(str(_WriteThis))
-    elif _Mode == rll_string("w+"):
-        open(str(_File), "w+", encoding="utf-8").write(str(_WriteThis))
-"""
-),
 
-"openw": Command(
-    geval=-1,
-    aevalcode="""
-def main(_File, _Mode, _WriteThis=()):
-    if _Mode == rll_string("r"):
+    if _Mode == "rb":
         with open(str(_File), "rb") as f:
             return [rll_number(x) for x in f.read()]
-    elif _Mode == rll_string("w"):
+
+    elif _Mode == "wb":
         with open(str(_File), "wb") as f:
-            f.write(bytes(_WriteThis))
-    elif _Mode == rll_string("w+"):
-        with open(str(_File), "wb+") as f:
-            f.write(bytes(_WriteThis))
+            f.write(bytes(int(x) for x in _WriteThis))
+
+    elif _Mode == "wb+":
+        with open(str(_File), "ab") as f:
+            f.write(bytes(int(x) for x in _WriteThis))
+
+    elif _Mode == "r":
+        return rll_string(open(str(_File), "r", encoding="utf-8").read())
+
+    elif _Mode == "w":
+        open(str(_File), "w", encoding="utf-8").write(str(_WriteThis))
+
+    elif _Mode == "w+":
+        open(str(_File), "a", encoding="utf-8").write(str(_WriteThis))
+
+    else:
+        raise ValueError("Must have exactly one of read/write/append mode and at most one plus")
 """
 ),
 

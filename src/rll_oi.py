@@ -270,6 +270,7 @@ At file:
                     self.rll_eval(p)
             except:
                 self.imports.pop()
+                raise
             finally:
                 self.globals["__imod__"] = rll_number( int(self.globals["__imod__"]) - 1 )
                 self.file = oldf
@@ -323,7 +324,7 @@ At file:
 
             if opcode not in self.locals:
                 self.actual = old
-                raise NameError(f"rll_eval method recieved a non existent func: {opcode}")
+                raise NameError(f"name '{opcode}' is not defined")
 
             ret = self.locals[opcode](*args)
             self.actual = old
@@ -341,7 +342,7 @@ At file:
             return val
 
         else:
-            raise ValueError(f"rll_eval method recieved a non existent global: {code!r}")
+            raise NameError(f"name '{code}' is not defined")
 
 if __name__ == "__main__":
     print("RLL Interpreter musn't be run directly, use the rll command instead.")

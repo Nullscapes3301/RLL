@@ -18,12 +18,12 @@
 ; OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ; SOFTWARE.
 
-(set "_random_seed" 12345)
+(set "_random_seed" 627806589423)
 
 (macro "random"
 {
     (set "_random_seed"
-        (% (+ (* _random_seed 1103515245 ) 12345) (** 2 31))
+        (% (+ (* _random_seed 1103515245 ) 383690440253) (** 2 31))
     )
     (return _random_seed)
     (malloc "_random_seed")
