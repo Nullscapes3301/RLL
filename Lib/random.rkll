@@ -28,3 +28,18 @@
     (return _random_seed)
     (malloc "_random_seed")
 })
+
+(func "randint" ["min" "max"]
+{
+    (if (| (>= min max) (== min 0) )
+        (raise "Invalid random range, min = 0 or min >= max")
+        (pass)
+    )
+    (return
+        (+
+            min
+            (% (random) (+ (- max min) 1))
+        )
+    )
+    (malloc "_random_seed")
+})

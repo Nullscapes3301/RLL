@@ -659,6 +659,8 @@ def main(_File, _Mode, _WriteThis=""):
     aevalcode="""
 def main(bar):
     var = str(bar)
+    if var in _vm.builtin_globals:
+        raise TypeError("Builtin variables are not modificable")
     _vm.globals[var] = rll_malloc(_vm.globals[var].__data__)
 """
 ),

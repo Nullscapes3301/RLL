@@ -121,7 +121,7 @@ Options:
         if "-nb" in argv:
             pass
         else:
-            print(f"RLL version {oi.globals['__version__']} on {sys.platform} by {oi.globals["__author__"]}")        
+            print(f"RLL version {oi.globals['__version__']} on {sys.platform} by {oi.globals["__author__"]}")
         exitc = 0
         while True:
             try:
