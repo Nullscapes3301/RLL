@@ -62,6 +62,7 @@ class Command(BaseRllObj):
         """
         Codigo para ejecutar, al igual que __aeval__ es interno
         """
+        self.__code__ = None
     def __call__(self, *largs):
         if self.__aeval__:
             dll = {
@@ -77,7 +78,13 @@ class Command(BaseRllObj):
                 "RllErrorMsg": RllErrorMsg,
                 }
 
-            exec(self.__aevalcode__, dll, dll)
+            if self.__code__ is None:
+                self.__code__ = compile(
+                    self.__aevalcode__,
+                    "<rll-command>",
+                    "exec"
+                )
+
             args = []
 
             """
@@ -85,6 +92,7 @@ class Command(BaseRllObj):
             es 0 porque si no comandos como while se rompen y no funcionan
             NO QUITAR
             """
+
             if self.__geval__ != 0:
                 for i in range(len(largs)):
                     if self.__geval__ == -1 or i < self.__geval__:
@@ -94,6 +102,7 @@ class Command(BaseRllObj):
             else:
                 args = largs
 
+            exec(self.__code__, dll, dll)
             ret = dll["main"](*args)
             if isinstance(ret, RllType):
                 return ret
@@ -139,8 +148,15 @@ commands = {
 "print": Command(
     geval=-1,
     aevalcode="""
-def main(*args, end="\\n"):
-    print(''.join(str(arg) for arg in args), end=str(end))
+def main(*args):
+    print(''.join(str(arg) for arg in args))
+    """),
+
+"printf": Command(
+    geval=-1,
+    aevalcode="""
+def main(*args):
+    print(''.join(str(arg) for arg in args), end="")
     """),
 
 "input": Command(
@@ -491,8 +507,8 @@ def main(*ast):
 "num": Command(
     geval=1,
     aevalcode="""
-def main(_TungSahur):
-    return rll_number(_TungSahur)
+def main(_TungSahur, s=10):
+    return rll_number(_TungSahur, int(s))
     """),
 
 "lst": Command(
@@ -577,7 +593,14 @@ def main(_try, _e, _except):
         _e = _vm.rll_eval(_e)
         key = str(_e)
 
-        _vm.globals[key] = rll_string(str(e))
+        lol = rll_array(
+            [
+                rll_string(type(e).__name__),
+                rll_string(str(e))
+            ]
+        )
+
+        _vm.globals[key] = lol
         try:
             return _vm.rll_eval(_except)
         finally:

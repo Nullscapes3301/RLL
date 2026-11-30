@@ -166,8 +166,6 @@ SOFTWARE.\
             for a in self.code:
                 self.rll_eval(a)
                 self.actual = "<root>"
-        except KeyboardInterrupt:
-            exit_code = 2
         except SystemExit as e:
             sys.exit(e)
         except BaseException as err:

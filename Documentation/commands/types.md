@@ -6,7 +6,8 @@ Recibe un solo argumento y retorna la transformacion a texto.
 
 ## num
 
-Recibe un solo argumento y retorna la transformacion a un numero.
+Recibe dos argumentos y retorna la transformacion a un numero usando la base del segundo,
+el segundo es opcional y por defecto es 10.
 
 ## lst
 

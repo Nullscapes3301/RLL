@@ -16,6 +16,10 @@ Holamundo!
 Hola mundo!
 ```
 
+## printf
+
+Es lo mismo que print solo que  **NO** agrega un salto de linea al final
+
 ## input
 
 `input` es otro comando basico de RLL, sirve para pedir al usuario que tecle algo, va a retornar lo que se escribio, siempre devuelve un string y solo acepta un argumento que es la pregunta. Por ejemplo:

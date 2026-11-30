@@ -10,15 +10,19 @@ Recibe un unico argumento que es el mensaje para enviar como mensaje de error, p
 
 ## try
 
-Recibe tres argumentos, el codigo a intentar, el nombre de la variable donde se guardara el mensaje en caso de error y el codigo a ejecutar en caso de error.
+Recibe tres argumentos, el codigo a intentar, el nombre de la variable donde se guardaran dos datos
+del error, el primer elemento es el nombre del error, y el segundo su mensaje.
 Va a retornar el resultado del bloque que se termino ejecutando, por ejemplo
 
 ```rll
-(try (pritn) "e" (print e) )
+(try (pritn) "e"
+    { (print "Error: " (getelem 1 e)) (print "Message: " (getelem 2 e)) }
+)
 ```
 
 Va a imprimir
 
 ```text
-rll_eval method recieved a non existent func: pritn
+Error: NameError
+Message: name 'pritn' is not defined
 ```
