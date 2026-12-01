@@ -228,8 +228,10 @@ At file:
             if not os.path.exists(_ModuleName):
                 _ModuleName = old + ".rdll"
 
-        if not os.path.exists(self.stdlib_path) and self.stdlib_path in _ModuleName:
-            raise ImportError(f"This instance of RLL doesn't have a valid stdlib directory: {self.stdlib_path}")
+        if not self.stdlib_path is None:
+            if self.stdlib_path in _ModuleName:
+                if not os.path.exists(self.stdlib_path):
+                    raise ImportError(f"This instance of RLL doesn't have a valid stdlib directory: {self.stdlib_path}")
 
         try:
             if _ModuleName.endswith(".rkll"):

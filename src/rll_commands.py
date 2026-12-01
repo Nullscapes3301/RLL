@@ -103,7 +103,17 @@ class Command(BaseRllObj):
                 args = largs
 
             exec(self.__code__, dll, dll)
-            ret = dll["main"](*args)
+            try:
+                ret = dll["main"](*args)
+            except TypeError as e:
+                err = str(e)
+                if ("positional argument" in err or "were given" in err) and _vm.actual != "raise":
+                    if len(args) == 1:
+                        s = ""
+                    else:
+                        s = "s"
+                    raise ArgumentsFault(f"Function got {len(args)} argument{s}")
+                raise e
             if isinstance(ret, RllType):
                 return ret
             else:
@@ -114,6 +124,13 @@ class Command(BaseRllObj):
                 evaluated_args = [
                     _vm.rll_eval(arg) for arg in largs
                 ]
+
+                if len(evaluated_args) != len(self.__geval__):
+                    if len(evaluated_args) == 1:
+                        s = ""
+                    else:
+                        s = "s"
+                    raise ArgumentsFault(f"Function got {len(evaluated_args)} argument{s}, expected {len(self.__geval__)}")
 
                 for r in range(len(self.__geval__)):
                     _vm.globals[str(self.__geval__[r])] = evaluated_args[r]
@@ -198,6 +215,7 @@ def main(_VarName, _Value):
 def main(_VarName):
     if str(_VarName) in _vm.builtin_globals:
         raise TypeError("Builtin variables are not modificable")
+    _vm.rll_eval([str(_VarName)])   # si la variable no existe, esto lanzara un error
     del _vm.globals[_VarName]
 """
 ),
@@ -206,6 +224,11 @@ def main(_VarName):
     geval=1,
     aevalcode="""
 def main(_VarName):
+    if str(_VarName) in _vm.builtin_globals:
+        raise TypeError("Builtin variables are not modificable")
+    if str(_VarName) not in _vm.locals:
+        _vm.rll_eval([str(_VarName)])   # si la funcion no existe, esto lanzara un error y de paso
+                                        # evitara que copie el mensaje de error
     del _vm.locals[_VarName]
 """
 ),
@@ -319,14 +342,8 @@ def main(_Skibidi):
     geval=-1,
     aevalcode="""
 def main(_o):
-    d =  {
-            rll_string: "string",
-            rll_number: "number",
-            rll_array: "array",
-            rll_dict: "dict",
-        }
     return rll_string(
-        d[type(_o)]
+        _o.__name__
     )
     """),
 
@@ -358,7 +375,7 @@ def main(_a1, _b2):
     geval=2,
     aevalcode="""
 def main(_a1, _b2):
-    return rll_number(_a1 >= _b2)
+    return rll_fber(_a1 >= _b2)
     """),
 
 
@@ -410,6 +427,8 @@ def main(_IndexNum, _List):
     geval=-1,
     aevalcode="""
 def main(_Data, _List):
+    if not isinstance(_List, rll_array):
+        raise TypeError(f"Cannot append elements to a {_List.__name__}")
     _List.__data__.append(_Data)
     return _List
     """),
@@ -420,6 +439,21 @@ def main(_Data, _List):
 def main(_list):
     return _vm.rllify(_list.__data__.pop())
     """),
+
+"map": Command(
+    geval=-1,
+    aevalcode="""
+def main(_list, _func_name):
+    ret = []
+    for i in _list:
+        ret.append(
+            _vm.rll_eval(
+                [str(_func_name), i]
+            )
+        )
+    return _vm.rllify(ret)
+"""
+),
 
 # Condicional
 
@@ -511,6 +545,28 @@ def main(_TungSahur, s=10):
     return rll_number(_TungSahur, int(s))
     """),
 
+"all": Command(
+    geval=-1,
+    aevalcode="""
+def main(iterlist):
+    for i in iterlist:
+        if not bool(i):
+            return rll_number(0)
+    return rll_number(1)
+"""
+),
+
+"any": Command(
+    geval=-1,
+    aevalcode="""
+def main(iterlist):
+    for i in iterlist:
+        if bool(i):
+            return rll_number(1)
+    return rll_number(0)
+"""
+),
+
 "lst": Command(
     geval=1,
     aevalcode="""
@@ -564,7 +620,10 @@ def main(_ModuleName):
     aevalcode="""
 def main(path):
     import os
-    focus = _vm.focus
+    if _vm.focus is None:
+        focus = "."
+    else:
+        focus = _vm.focus
     try:
         path = os.path.join(focus, str(path))
         _vm.focus = os.path.dirname(os.path.abspath(path))
@@ -684,6 +743,7 @@ def main(bar):
     var = str(bar)
     if var in _vm.builtin_globals:
         raise TypeError("Builtin variables are not modificable")
+    _vm.rll_eval(var) # si la variable no existe, esto lanzara un error
     _vm.globals[var] = rll_malloc(_vm.globals[var].__data__)
 """
 ),

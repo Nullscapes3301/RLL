@@ -38,6 +38,7 @@ from decimal import Decimal, DivisionByZero
 class BaseRllObj:pass
 
 class RllErrorMsg(Exception):pass
+class ArgumentsFault(Exception):pass
 
 class Manifest(BaseRllObj):
     def __init__(slf, man):

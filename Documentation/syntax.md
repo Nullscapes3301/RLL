@@ -60,7 +60,7 @@ El usuario puede crear funciones personalizadas con el comando `func`, su sintax
 (func "nombre_de_la_funcion" ["argumento1" "argumento2"] { (print argumento1 ) } )
 ```
 
-Despues de declararla se puede llamar, la lista representa los argumentos que recibe la funcion se tienen que especificar, no es posible hacer argumentos opcionales como en Python ni tampoco es posible no especificarlos como en, no se, no se me ocurren ejemplos, si no pones un argumento da error, si pasas de mas lo que pasa es que los extras se ignoran. La funcion retorna lo que retorna el bloque de codigo de la funcion.
+Despues de declararla se puede llamar, la lista representa los argumentos que recibe la funcion se tienen que especificar, no es posible hacer argumentos opcionales como en Python ni tampoco es posible no especificarlos como en, no se, no se me ocurren ejemplos, si no pones un argumento da error, si pasas de mas tambien da error. La funcion retorna lo que retorna el bloque de codigo de la funcion.
 Ejemplo:
 
 ```rll
