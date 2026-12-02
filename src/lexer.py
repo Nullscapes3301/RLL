@@ -53,17 +53,49 @@ import re
 
 def lexer(source):
     source = dc(source)
-    pattern = r'"[^"]*"|-?\d+(?:\.\d+)?|[(){}\[\]]|[^\s(){}\[\]"]+'
+    pattern = r'"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?|[(){}\[\]]|[^\s(){}\[\]"]+'
     tokens = []
+
+    escapes = {
+        r'\"': '"',
+        r'\r': '\r',
+        r'\n': '\n',
+        r'\b': '\b',
+        r"\0": "\x00",
+        r'\\': '\\',
+    }
+
+    def unescape(match):
+        value = match.group(0)
+
+        if value in escapes:
+            return escapes[value]
+
+        elif re.fullmatch(r'\\x[0-9a-fA-F]{2}', value):
+            return chr(int(value[2:], 16))
+
+        return value
+
     for value in re.findall(pattern, source):
         if value in ("(", ")", "{", "}", "[", "]"):
             tokens.append(("char", value))
+
         elif value.startswith('"'):
-            tokens.append(("string", value[1:-1]))
+            string = value[1:-1]
+            string = re.sub(
+                r'\\x[0-9a-fA-F]{2}|\\.',
+                unescape,
+                string
+            )
+            tokens.append(("string", string))
+
         elif re.fullmatch(r'-?\d+', value):
             tokens.append(("num", value))
+
         elif re.fullmatch(r'-?\d+\.\d+', value):
             tokens.append(("float", value))
+
         else:
             tokens.append(("text", value))
+
     return tokens

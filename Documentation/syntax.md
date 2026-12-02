@@ -22,7 +22,6 @@ RLL solo acepta cinco tipos de datos:
 * Number
 * Array
 * Dict
-* Decimal
 
 Para los detalles sobre los tipos consulte /Documentation/types/
 

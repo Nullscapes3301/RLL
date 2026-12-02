@@ -32,3 +32,23 @@ Por lo tanto, si iteras un string va recorrer cada caracter individual.
 ## Añadir/quitar caracteres
 
 A diferencia de lenguajes como *python* en RLL el comando `+` no permite strings(hay excepciones, para saber mas consulte la documentacion correspondiente) en cambio para mas funciones para los strings se importa el modulo  `string` cuyas funciones estan documentadas en /Documentatio/modules/string.md
+
+## Escapes
+
+RLL contiene algunos escapes, a diferencia de python, si el escape no existe, simplementer imprimira el \ junto con la letra.
+Los escapes son:
+
+| Escape | Caracter           |
+|--------|--------------------|
+| \"     | Comilla doble      |
+| \r     | Retorno de carro   |
+| \n     | Salto de linea     |
+| \b     | Campana            |
+| \0     | Byte nulo          |
+| \\     | Diagonal invertida |
+
+Tambien tiene \x?? como en python, pones
+
+\x
+
+Y pones dos caracteres extra que son un numero hexadecimal del 0 al 255 se reempalzara por el caracter correspondiente.
