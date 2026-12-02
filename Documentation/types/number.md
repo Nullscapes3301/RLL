@@ -45,5 +45,22 @@ Los decimales si o si se escriben con punto, en caso de poner una coma el lengua
 
 ## Iterar
 
-Los `number` no son iterables
+Los `number` al ser iterados retornaran cada digito individual en texto, por ejemplo
 
+```rll
+(for "i" 123.123
+    (print i)
+)
+```
+
+imprimira
+
+```rll
+1
+2
+3
+.
+1
+2
+3
+```

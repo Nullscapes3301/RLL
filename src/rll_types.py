@@ -220,7 +220,7 @@ class rll_number(RllType):
     def __repr__(self):
         return str(self.__data__)
     def __iter__(self):
-        raise TypeError("number is not iterable")
+        return iter(str(self.__data__))
     def __pypy__(self):
         try:
             return int(self.__data__)
