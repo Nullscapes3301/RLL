@@ -227,6 +227,8 @@ At file:
                 _ModuleName = _ModuleName + ".rkll"
             if not os.path.exists(_ModuleName):
                 _ModuleName = old + ".rdll"
+            if not os.path.exists(_ModuleName):
+                raise ModuleNotFoundError(f"No module named '{os.path.basename(old)}'")
 
         if not self.stdlib_path is None:
             if self.stdlib_path in _ModuleName:

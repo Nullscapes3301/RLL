@@ -375,7 +375,7 @@ def main(_a1, _b2):
     geval=2,
     aevalcode="""
 def main(_a1, _b2):
-    return rll_fber(_a1 >= _b2)
+    return rll_number(_a1 >= _b2)
     """),
 
 

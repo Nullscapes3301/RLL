@@ -208,6 +208,8 @@ class rll_array(RllType):
 class rll_string(RllType):
     def __init__(self, data):
         super().__init__("string", data)
+    def __mul__(self, unself):
+        return rll_string(self.__data__ * int(unself))
     def __repr__(self):
         return self.__data__
     def __pypy__(self):
