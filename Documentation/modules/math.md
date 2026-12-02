@@ -2,7 +2,6 @@
 
 Math incluye funciones matematicas, incluye las siguientes funciones:
 
-* sqrt
 * pow
 * abs
 * min
@@ -12,18 +11,9 @@ Math incluye funciones matematicas, incluye las siguientes funciones:
 * ++
 * --
 
-## sqrt
-
-Calcula la raiz cuadrada de un numero devolviendo su aproximacion entera, devuelve 0 si el numero proporcionado es 0 o negativo
-
-```rll
-(import "math")
-(print (sqrt 64) )
-```
-
 ## !
 
-Recine un numero no negativo y calcula su factorial.
+Recibe un numero no negativo y calcula su factorial.
 
 ```rll
 
