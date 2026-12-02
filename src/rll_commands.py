@@ -107,7 +107,7 @@ class Command(BaseRllObj):
                 ret = dll["main"](*args)
             except TypeError as e:
                 err = str(e)
-                if ("positional argument" in err or "were given" in err) and _vm.actual != "raise":
+                if "positional argument" in err or "were given" in err:
                     if len(args) == 1:
                         s = ""
                     else:
