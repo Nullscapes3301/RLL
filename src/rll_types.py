@@ -216,7 +216,7 @@ class rll_number(RllType):
     def __init__(self, rdata):
         if isinstance(rdata, bool):
             rdata = int(rdata)
-        super().__init__("number",Decimal(str(rdata)))
+        super().__init__("number", Decimal(str(rdata)))
     def __repr__(self):
         return str(self.__data__)
     def __iter__(self):
