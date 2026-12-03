@@ -580,11 +580,14 @@ def main(_Condition, _Code):
     gevalnum=3,
     aevalcode="""
 def main(_VarName, _IterVar, _IterCode):
-    for i in _vm.rll_eval(_IterVar):
-        i = _vm.rllify(i)
-        _vm.globals[str(_VarName)] = i
-        if bool(_vm.rll_eval(_IterCode)):
-            break
+    try:
+        for i in _vm.rll_eval(_IterVar):
+            i = _vm.rllify(i)
+            _vm.globals[str(_VarName)] = i
+            if bool(_vm.rll_eval(_IterCode)):
+                break
+    finally:
+        del _vm.globals[str(_VarName)]
 """
 ),
 

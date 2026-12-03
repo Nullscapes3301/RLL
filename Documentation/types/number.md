@@ -20,7 +20,7 @@ devolvera el number 123
 
 ## Acceder a un number
 
-A diferencia de los strings y los arrays, los number **no son iterables**, si tratas de poner un number para iterarlo con `getelem` va a dar error. En cambio sobre number si se puden hacer las operaciones matematicas como
+En cambio sobre number si se puden hacer las operaciones matematicas como
 
 * \+
 * \-
