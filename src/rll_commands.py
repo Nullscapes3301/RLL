@@ -215,7 +215,7 @@ def main(_VarName, _Value):
 def main(_VarName):
     if str(_VarName) in _vm.builtin_globals:
         raise TypeError("Builtin variables are not modificable")
-    _vm.rll_eval([str(_VarName)])   # si la variable no existe, esto lanzara un error
+    _vm.rll_eval(str(_VarName))   # si la variable no existe, esto lanzara un error
     del _vm.globals[_VarName]
 """
 ),
@@ -239,7 +239,6 @@ def main(_VarName):
 def main(_FuncName, _FuncVars, _FuncCode):
     _vm.locals[str(_FuncName)] = Command(aeval=False, geval=list(_FuncVars), aevalcode=_FuncCode)
     """),
-
 
 # Operadores matematicos
 

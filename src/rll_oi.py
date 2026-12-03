@@ -47,9 +47,11 @@ class RllOi: # RLL Official Interpreter
             prompt="(pass)",
             file=None,
             abspath=True,
-            warn=True
+            warn=True,
+            rr=False
     ):
         self.prompt = prompt
+        self.raiseerr = rr
 
         if file is None:
             self.file = "<¿?>"
@@ -169,6 +171,8 @@ SOFTWARE.\
         except SystemExit as e:
             sys.exit(e)
         except BaseException as err:
+            if self.raiseerr:
+                raise
             msg = type(err).__name__
             if isinstance(err, RllErrorMsg):
                 msg = "Raised error"

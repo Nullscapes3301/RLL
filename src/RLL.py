@@ -55,8 +55,8 @@ Options:
 --help                              Show this message
 --?                                 Show this message
 --version                           Show RLL version
---repl [ -nb ]                      Start the RLL repl
-         -nb                        No banner at the beginning of the REPL
+--repl [ -q ]                       Start the RLL repl
+         -q                         No banner at the beginning of the REPL
 --sm                                Show installed modules
 --n                                 Nothing
 --N                                 Nothing but exit with code 1
@@ -69,7 +69,7 @@ Options:
 
     case "--sm":
         try:
-            temp = RllOi()
+            temp = RllOi(warn=False)
             for i in os.listdir(str(temp.stdlib_path)):
                 m = i
                 if i.endswith(".rkll"):
@@ -81,7 +81,7 @@ Options:
 
     case "--c":
         temp = RllOi(
-            prompt=" ".join(argv[2:]),
+            prompt=argv[2] if len(argv) > 2 else "",
             file="<cmd>",
             abspath=False
         )()
@@ -118,17 +118,30 @@ Options:
                     elif x[1] in [")", "]", "}"]:
                         num -= 1
             return num > 0
-        if "-nb" in argv:
+        if "-q" in argv:
             pass
         else:
             print(f"RLL version {oi.globals['__version__']} on {sys.platform} by {oi.globals["__author__"]}")
         exitc = 0
         while True:
             try:
-                tung = input(oi.globals["__ps1__"])
+
+                try: tung = input(oi.globals["__ps1__"])
+                except KeyError:
+                    oi.globals["__ps1__"] = rll_string(">>> ")
+                    oi.globals["__ps2__"] = rll_string("... ")
+                    tung = input(oi.globals["__ps1__"])
+
+                if tung.strip() == "exit":
+                    break
                 if os(tung):
                     while True:
-                        tng = input(oi.globals["__ps2__"])
+
+                        try: tng = input(oi.globals["__ps2__"])
+                        except KeyError:
+                            oi.globals["__ps2__"] = rll_string("... ")
+                            tng = input(oi.globals["__ps2__"])
+
                         if tng.strip() == "":
                             break
                         tung += "\n" + tng
