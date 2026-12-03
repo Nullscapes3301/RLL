@@ -6,8 +6,21 @@ Recibe un solo argumento y retorna la transformacion a texto.
 
 ## num
 
-Recibe dos argumentos y retorna la transformacion a un numero usando la base del segundo,
-el segundo es opcional y por defecto es 10.
+Recibe un solo argumento preferiblemente string y retorna su valor numerico.
+
+Por ejemplo
+
+```rll
+(print (num "4") )
+(print (type (num "4") ) )
+```
+
+salida:
+
+```text
+4
+number
+```
 
 ## lst
 

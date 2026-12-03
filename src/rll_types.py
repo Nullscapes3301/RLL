@@ -40,10 +40,23 @@ class BaseRllObj:pass
 class RllErrorMsg(Exception):pass
 class ArgumentsFault(Exception):pass
 
+class clr:
+    reset = "\033[0m"
+    negro = "\033[1;90m"
+    rojo = "\033[1;91m"
+    verde = "\033[1;92m"
+    amarillo = "\033[1;93m"
+    azul = "\033[1;94m"
+    magenta = "\033[1;95m"
+    cyan = "\033[1;96m"
+    blanco = "\033[1;97m"
+    negrita = "\033[1m"
+    cursiva = "\033[3m"
+    subrayado = "\033[4m"
+
 class Manifest(BaseRllObj):
-    def __init__(slf, man):
-        for x in man:
-            setattr(slf, x, man[x])
+    def __init__(self, man):
+        self.__dict__.update(man)
     def __getitem__(self, key):
         return getattr(self, str(key))
     def keys(self):
@@ -56,7 +69,7 @@ class Manifest(BaseRllObj):
         # Advertencia: no poner
         # return iter(self)
         # xd
-        return iter(self.__dict__.keys())
+        return iter(self.__dict__)
 
 class RllType(BaseRllObj):
     def __init__(self, name, rdata):

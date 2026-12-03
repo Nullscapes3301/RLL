@@ -45,7 +45,7 @@ class RllOi: # RLL Official Interpreter
     def __init__(
             self,
             prompt="(pass)",
-            file=None,
+            file="<¿?>",
             abspath=True,
             warn=True,
             rr=False
@@ -53,9 +53,7 @@ class RllOi: # RLL Official Interpreter
         self.prompt = prompt
         self.raiseerr = rr
 
-        if file is None:
-            self.file = "<¿?>"
-        elif abspath:
+        if abspath:
             self.file = os.path.abspath(file)
         else:
             self.file = file
@@ -77,6 +75,8 @@ class RllOi: # RLL Official Interpreter
                 def __delitem__(self, key):
                     raise RuntimeError("Cannot read manifest")
                 def __setitem__(tmp, key, value):
+                    raise RuntimeError("Cannot read manifest")
+                def __getattr__(tmp, key):
                     raise RuntimeError("Cannot read manifest")
             self.manifest = Umanifest()
             self.manifest_path = None
@@ -128,7 +128,7 @@ MIT License
 Rock Like Lisp Programming Language v {self.globals["__version__"]}
 Copyright (c) 2026 Nullscapes
 
-Repository: https://github.com/Nullscapes3301/RLL/
+Repository: {clr.cyan}https://github.com/Nullscapes3301/RLL/{clr.reset}
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -140,13 +140,13 @@ furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+{clr.negrita}THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.\
+SOFTWARE.{clr.reset}\
 """
 
     def __call__(self):
@@ -168,8 +168,8 @@ SOFTWARE.\
             for a in self.code:
                 self.rll_eval(a)
                 self.actual = "<root>"
-        except SystemExit as e:
-            sys.exit(e)
+        except SystemExit:
+            raise
         except BaseException as err:
             if self.raiseerr:
                 raise
@@ -177,18 +177,28 @@ SOFTWARE.\
             if isinstance(err, RllErrorMsg):
                 msg = "Raised error"
             if self.actual != "<root>":
-                act = f"\nAt place:\n    {self.actual}"
+                act = f"\n{clr.verde}At place:{clr.reset}\n    {clr.rojo}{self.actual}"
+                son = "~" # poner el primer caracter de la funcion que es '(' coon el simbolo de "extra"
+                rs = False
+                for char in str(self.actual)[1:]:
+                    if rs:
+                        son += "~"
+                        continue
+                    if char == " ":
+                        rs = True
+                        son += "~"
+                        continue
+                    son += "^" # sombrero
+                act += f"\n    {clr.rojo}{son}{clr.reset}"
             else:
                 act=""
             print(f"""\
-Fatal Error:
+{clr.rojo}Fatal Error:{clr.reset}
     {msg}
-
-Error message:
+{clr.amarillo}Error message:{clr.reset}
     {err}
-
-At file:
-    {self.file}
+{clr.cyan}At file:{clr.reset}
+    {self.file}\
 {act}\
 """)
             exit_code =  1

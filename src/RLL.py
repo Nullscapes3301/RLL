@@ -63,6 +63,7 @@ Options:
 --license                           Show the license
 --c <command>                       Execute RLL code in terminal
 --x                                 Show RLL manifest
+--m                                 Show the messsage of the manifest
 --t                                 Delete a key of manifest
 --w <key> <content>                 Modify a manifest key\
 """)
@@ -84,8 +85,8 @@ Options:
             prompt=argv[2] if len(argv) > 2 else "",
             file="<cmd>",
             abspath=False
-        )()
-        sys.exit()
+        )
+        sys.exit(temp())
         
     case "--version":
         print(f"RLL {vars['__version__']}")
@@ -121,12 +122,13 @@ Options:
         if "-q" in argv:
             pass
         else:
-            print(f"RLL version {oi.globals['__version__']} on {sys.platform} by {oi.globals["__author__"]}")
+            print(f"{clr.negrita}{clr.magenta}RLL {oi.globals['__version__']} on {sys.platform} by {oi.globals['__author__']}")
+            print(f"Type '(license)' for more information.{clr.reset}")
         exitc = 0
         while True:
             try:
 
-                try: tung = input(oi.globals["__ps1__"])
+                try: tung = input(f"{clr.magenta}{oi.globals['__ps1__']}{clr.reset}")
                 except KeyError:
                     oi.globals["__ps1__"] = rll_string(">>> ")
                     oi.globals["__ps2__"] = rll_string("... ")
@@ -137,7 +139,7 @@ Options:
                 if os(tung):
                     while True:
 
-                        try: tng = input(oi.globals["__ps2__"])
+                        try: tng = input(f"{clr.magenta}{oi.globals['__ps2__']}{clr.reset}")
                         except KeyError:
                             oi.globals["__ps2__"] = rll_string("... ")
                             tng = input(oi.globals["__ps2__"])
@@ -157,7 +159,16 @@ Options:
                     # descargar tu ira en presionar ctrl+c seis veces
                     # para no retenerte en la repl para siempre
                     raise SystemExit(0)
-                print("\nKeyboardInterrupt")
+                print(f"{clr.rojo}KeyboardInterrupt{clr.reset}")
+
+    case "--m":
+        temp = RllOi()
+        try:
+            print(temp.manifest.message)
+        except:
+            print("No message in manifest")
+            sys.exit(1)
+        sys.exit()
 
     case "--x":
         temp = RllOi()

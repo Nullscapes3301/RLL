@@ -39,7 +39,24 @@ def __unset__(vm):
         _vm = None
 
 class Command(BaseRllObj):
-    def __init__(self, aeval=True, geval=0, aevalcode=""):
+    def __init__(
+            self,
+            aevalname,
+            aeval=True,
+            geval=0,
+            aevalcode="",
+            gevalnum=0
+        ):
+        self.__aevalname__ = aevalname
+        """
+        aevalname es el nombre del comando, por ejemplo "print" o "func"
+        """
+        self.__gevalnum__ = gevalnum
+        """
+        Cantidad de argumentos que espera el comando, es para el traceback de ArgumentsFault,
+        no se usa ni siquiera para comparar, evitando que por ejemplo main(*args) se rompa,
+        solo funciona en comandos builtin, no en funciones definidas por el usuario
+        """
         self.__aeval__ = aeval
         """
         aeval es True si el codigo a ejecutar es Python, si es False el codigo es en RLL,
@@ -112,7 +129,7 @@ class Command(BaseRllObj):
                         s = ""
                     else:
                         s = "s"
-                    raise ArgumentsFault(f"Function got {len(args)} argument{s}")
+                    raise ArgumentsFault(f"Function {self.__aevalname__} got {len(args)} argument{s}, expected {self.__gevalnum__}")
                 raise e
             if isinstance(ret, RllType):
                 return ret
@@ -130,7 +147,7 @@ class Command(BaseRllObj):
                         s = ""
                     else:
                         s = "s"
-                    raise ArgumentsFault(f"Function got {len(evaluated_args)} argument{s}, expected {len(self.__geval__)}")
+                    raise ArgumentsFault(f"Function {self.__aevalname__} got {len(evaluated_args)} argument{s}, expected {len(self.__geval__)}")
 
                 for r in range(len(self.__geval__)):
                     _vm.globals[str(self.__geval__[r])] = evaluated_args[r]
@@ -164,6 +181,7 @@ commands = {
 
 "print": Command(
     geval=-1,
+    aevalname="print",
     aevalcode="""
 def main(*args):
     print(''.join(str(arg) for arg in args))
@@ -171,6 +189,7 @@ def main(*args):
 
 "printf": Command(
     geval=-1,
+    aevalname="printf",
     aevalcode="""
 def main(*args):
     print(''.join(str(arg) for arg in args), end="")
@@ -178,15 +197,28 @@ def main(*args):
 
 "input": Command(
     geval=-1,
+    aevalname="input",
+    gevalnum=1,
     aevalcode="""
 def main(_prompt):
     return rll_string(input(_prompt))
     """),
 
+"license": Command(
+    geval=0,
+    aevalname="license",
+    aevalcode="""
+def main():
+    print(_vm.license)
+"""
+),
+
 # funciones basicas
 
 "pass": Command(
     geval=0,
+    aevalname="pass",
+    gevalnum=0,
     aevalcode="""
 def main():
     pass
@@ -194,6 +226,8 @@ def main():
 
 "exit": Command(
     geval=1,
+    aevalname="exit",
+    gevalnum=1,
     aevalcode="""
 def main(_ExitCode=0):
     import sys
@@ -202,6 +236,8 @@ def main(_ExitCode=0):
 
 "set": Command(
     geval=-1,
+    aevalname="set",
+    gevalnum=2,
     aevalcode="""
 def main(_VarName, _Value):
     if str(_VarName) in _vm.builtin_globals:
@@ -211,6 +247,8 @@ def main(_VarName, _Value):
 
 "del": Command(
     geval=1,
+    aevalname="del",
+    gevalnum=1,
     aevalcode="""
 def main(_VarName):
     if str(_VarName) in _vm.builtin_globals:
@@ -222,6 +260,8 @@ def main(_VarName):
 
 "delf": Command(
     geval=1,
+    aevalname="delf",
+    gevalnum=1,
     aevalcode="""
 def main(_VarName):
     if str(_VarName) in _vm.builtin_globals:
@@ -235,15 +275,19 @@ def main(_VarName):
 
 "func": Command(
     geval=2,
+    aevalname="func",
+    gevalnum=3,
     aevalcode="""
 def main(_FuncName, _FuncVars, _FuncCode):
-    _vm.locals[str(_FuncName)] = Command(aeval=False, geval=list(_FuncVars), aevalcode=_FuncCode)
+    _vm.locals[str(_FuncName)] = Command(aevalname=str(_FuncName), aeval=False, geval=list(_FuncVars), aevalcode=_FuncCode)
     """),
 
 # Operadores matematicos
 
 "+": Command(
     geval=-1,
+    aevalname="+",
+    gevalnum=2,
     aevalcode="""
 def main(_Num1, _Num2):
     return rll_number(_Num1.__data__ + _Num2.__data__)
@@ -251,6 +295,8 @@ def main(_Num1, _Num2):
 
 "-": Command(
     geval=-1,
+    aevalname="-",
+    gevalnum=2,
     aevalcode="""
 def main(_Num1, _Num2):
     return rll_number(_Num1.__data__ - _Num2.__data__)
@@ -258,6 +304,8 @@ def main(_Num1, _Num2):
 
 "*": Command(
     geval=-1,
+    aevalname="*",
+    gevalnum=2,
     aevalcode="""
 def main(_Num1, _Num2):
     return rll_number(_Num1.__data__ * _Num2.__data__)
@@ -265,6 +313,8 @@ def main(_Num1, _Num2):
 
 "/": Command(
     geval=-1,
+    aevalname="/",
+    gevalnum=2,
     aevalcode="""
 def main(_Num1, _Num2):
     return rll_number(_Num1.__data__ / _Num2.__data__)
@@ -272,6 +322,8 @@ def main(_Num1, _Num2):
 
 "//": Command(
     geval=-1,
+    aevalname="//",
+    gevalnum=2,
     aevalcode="""
 def main(_Num1, _Num2):
     return rll_number(_Num1.__data__ // _Num2.__data__)
@@ -279,6 +331,8 @@ def main(_Num1, _Num2):
 
 "%": Command(
     geval=-1,
+    aevalname="%",
+    gevalnum=2,
     aevalcode="""
 def main(_Num1, _Num2):
     return rll_number(_Num1.__data__ % _Num2.__data__)
@@ -286,6 +340,8 @@ def main(_Num1, _Num2):
 
 "**": Command(
     geval=-1,
+    aevalname="**",
+    gevalnum=2,
     aevalcode="""
 def main(_Num1, _Num2):
     return rll_number(_Num1.__data__ ** _Num2.__data__)
@@ -293,6 +349,8 @@ def main(_Num1, _Num2):
 
 "&": Command(
     geval=-1,
+    aevalname="&",
+    gevalnum=2,
     aevalcode="""
 def main(_a, _b):
     a = bool(_a)
@@ -302,6 +360,8 @@ def main(_a, _b):
 
 "^": Command(
     geval=-1,
+    aevalname="^",
+    gevalnum=2,
     aevalcode="""
 def main(_a, _b):
     a = bool(_a)
@@ -313,6 +373,8 @@ def main(_a, _b):
 
 "|": Command(
     geval=-1,
+    aevalname="|",
+    gevalnum=2,
     aevalcode="""
 def main(_a, _b):
     a = bool(_a)
@@ -322,6 +384,8 @@ def main(_a, _b):
 
 "¬": Command(
     geval=-1,
+    aevalname="¬",
+    gevalnum=1,
     aevalcode="""
 def main(_a):
     a = bool(_a)
@@ -332,6 +396,8 @@ def main(_a):
 
 "len": Command(
     geval=1,
+    aevalname="len",
+    gevalnum=1,
     aevalcode="""
 def main(_Skibidi):
     return rll_number(len(_Skibidi))
@@ -339,6 +405,8 @@ def main(_Skibidi):
 
 "type": Command(
     geval=-1,
+    aevalname="type",
+    gevalnum=1,
     aevalcode="""
 def main(_o):
     return rll_string(
@@ -350,6 +418,8 @@ def main(_o):
 
 "==": Command(
     geval=-1,
+    aevalname="==",
+    gevalnum=2,
     aevalcode="""
 def main(_a1, _b2):
     return rll_number(_a1 == _b2)
@@ -357,6 +427,8 @@ def main(_a1, _b2):
 
 "!=": Command(
     geval=2,
+    aevalname="!=",
+    gevalnum=2,
     aevalcode="""
 def main(_a1, _b2):
     return rll_number(_a1 != _b2)
@@ -365,6 +437,8 @@ def main(_a1, _b2):
 
 "<=": Command(
     geval=2,
+    aevalname="<=",
+    gevalnum=2,
     aevalcode="""
 def main(_a1, _b2):
     return rll_number(_a1 <= _b2)
@@ -372,6 +446,8 @@ def main(_a1, _b2):
 
 ">=": Command(
     geval=2,
+    aevalname=">=",
+    gevalnum=2,
     aevalcode="""
 def main(_a1, _b2):
     return rll_number(_a1 >= _b2)
@@ -380,6 +456,8 @@ def main(_a1, _b2):
 
 "<": Command(
     geval=2,
+    aevalname="<",
+    gevalnum=2,
     aevalcode="""
 def main(_a1, _b2):
     return rll_number(_a1 < _b2)
@@ -387,6 +465,8 @@ def main(_a1, _b2):
 
 ">": Command(
     geval=2,
+    aevalname=">",
+    gevalnum=2,
     aevalcode="""
 def main(_a1, _b2):
     return rll_number(_a1 > _b2)
@@ -396,6 +476,8 @@ def main(_a1, _b2):
 
 "getelem": Command(
     geval=-1,
+    aevalname="getelem",
+    gevalnum=2,
     aevalcode="""
 def main(_IndexNum, _List):
     if not isinstance(_List, (rll_array, rll_dict, rll_string)):
@@ -405,6 +487,8 @@ def main(_IndexNum, _List):
 
 "setelem": Command(
     geval=-1,
+    aevalname="setelem",
+    gevalnum=3,
     aevalcode="""
 def main(_IndexNum, _List, _Val):
     if not isinstance(_List, (rll_array, rll_dict)):
@@ -415,6 +499,8 @@ def main(_IndexNum, _List, _Val):
 
 "delelem": Command(
     geval=-1,
+    aevalname="delelem",
+    gevalnum=2,
     aevalcode="""
 def main(_IndexNum, _List):
     if not isinstance(_List, (rll_array, rll_dict)):
@@ -424,6 +510,8 @@ def main(_IndexNum, _List):
 
 "append": Command(
     geval=-1,
+    aevalname="append",
+    gevalnum=2,
     aevalcode="""
 def main(_Data, _List):
     if not isinstance(_List, rll_array):
@@ -434,6 +522,8 @@ def main(_Data, _List):
 
 "pop": Command(
     geval=1,
+    aevalname="pop",
+    gevalnum=1,
     aevalcode="""
 def main(_list):
     return _vm.rllify(_list.__data__.pop())
@@ -441,6 +531,8 @@ def main(_list):
 
 "map": Command(
     geval=-1,
+    aevalname="map",
+    gevalnum=2,
     aevalcode="""
 def main(_list, _func_name):
     ret = []
@@ -458,6 +550,8 @@ def main(_list, _func_name):
 
 "if": Command(
     geval=1,
+    aevalname="if",
+    gevalnum=3,
     aevalcode="""
 def main(_Conditional, _Block_if, _Block_else):
     if bool(_Conditional):
@@ -470,6 +564,8 @@ def main(_Conditional, _Block_if, _Block_else):
 
 "while": Command(
     geval=0,
+    aevalname="while",
+    gevalnum=2,
     aevalcode="""
 def main(_Condition, _Code):
     while bool(_vm.rll_eval(_Condition)):
@@ -480,6 +576,8 @@ def main(_Condition, _Code):
 
 "for": Command(
     geval=2,
+    aevalname="for",
+    gevalnum=3,
     aevalcode="""
 def main(_VarName, _IterVar, _IterCode):
     for i in _vm.rll_eval(_IterVar):
@@ -494,6 +592,8 @@ def main(_VarName, _IterVar, _IterCode):
 
 "str": Command(
     geval=1,
+    aevalname="str",
+    gevalnum=1,
     aevalcode="""
 def main(_TungSahur):
     return rll_string(str(_TungSahur))
@@ -501,6 +601,8 @@ def main(_TungSahur):
 
 "ord": Command(
     geval=1,
+    aevalname="ord",
+    gevalnum=1,
     aevalcode="""
 def main(_char):
     return rll_number(
@@ -512,6 +614,8 @@ def main(_char):
 
 "chr": Command(
     geval=1,
+    aevalname="chr",
+    gevalnum=1,
     aevalcode="""
 def main(_char):
     return rll_string(
@@ -525,6 +629,7 @@ def main(_char):
 
 "dict": Command(
     geval=0,
+    aevalname="dict",
     aevalcode="""
 def main(*ast):
     d = {}
@@ -539,13 +644,17 @@ def main(*ast):
 
 "num": Command(
     geval=1,
+    aevalname="num",
+    gevalnum=1,
     aevalcode="""
-def main(_TungSahur, s=10):
-    return rll_number(_TungSahur, int(s))
+def main(_TungSahur):
+    return rll_number(_TungSahur)
     """),
 
 "all": Command(
     geval=-1,
+    aevalname="all",
+    gevalnum=1,
     aevalcode="""
 def main(iterlist):
     for i in iterlist:
@@ -557,6 +666,8 @@ def main(iterlist):
 
 "any": Command(
     geval=-1,
+    aevalname="any",
+    gevalnum=1,
     aevalcode="""
 def main(iterlist):
     for i in iterlist:
@@ -568,6 +679,8 @@ def main(iterlist):
 
 "lst": Command(
     geval=1,
+    aevalname="lst",
+    gevalnum=1,
     aevalcode="""
 def main(_TungSahur):
     return rll_array(list(_TungSahur))
@@ -575,6 +688,7 @@ def main(_TungSahur):
 
 "list": Command(
     geval=-1,
+    aevalname="list",
     aevalcode="""
 def main(*elems):
     return rll_array(list(elems))
@@ -584,6 +698,8 @@ def main(*elems):
 
 "exec": Command(
     geval=1,
+    aevalname="exec",
+    gevalnum=1,
     aevalcode="""
 def main(_Code):
     rll_code = str(_Code)
@@ -591,21 +707,17 @@ def main(_Code):
     l = _vm.lexer(rll_code)
     code = _vm.parser(l)
 
+    if len(code) == 1:
+        return _vm.rll_eval(code[0])
+
     for p in code:
         _vm.rll_eval(p)
     """),
 
-"eval": Command(
-    geval=1,
-    aevalcode="""
-def main(_Code):
-    if not isinstance(_Code, rll_array):
-        raise TypeError("eval uses list")
-    _vm.rll_eval(list(_Code))
-    """),
-
 "import": Command(
     geval=1,
+    aevalname="import",
+    gevalnum=1,
     aevalcode=r"""
 def main(_ModuleName):
     if _vm.stdlib_path is None:
@@ -616,6 +728,8 @@ def main(_ModuleName):
 
 "include": Command(
     geval=1,
+    aevalname="include",
+    gevalnum=1,
     aevalcode="""
 def main(path):
     import os
@@ -635,6 +749,8 @@ def main(path):
 
 "raise": Command(
     geval=1,
+    aevalname="raise",
+    gevalnum=1,
     aevalcode="""
 def main(_Message):
     raise RllErrorMsg(str(_Message))
@@ -643,6 +759,8 @@ def main(_Message):
 
 "try": Command(
     geval=0,
+    aevalname="try",
+    gevalnum=3,
     aevalcode="""
 def main(_try, _e, _except):
     try:
@@ -668,6 +786,8 @@ def main(_try, _e, _except):
 
 "macro": Command(
     geval=1,
+    aevalname="macro",
+    gevalnum=2,
     aevalcode="""
 def main(_MacroName, _MacroCode):
     _vm.locals[str(_MacroName)] = Command(
@@ -679,6 +799,7 @@ def main(_MacroName, _MacroCode):
 
 "join": Command(
     geval=-1,
+    aevalname="join",
     aevalcode="""
 def main(_code, *args):
     return rll_string(
@@ -688,6 +809,7 @@ def main(_code, *args):
 
 "concat": Command(
     geval=-1,
+    aevalname="concat",
     aevalcode="""
 def main(_code, *args):
     return rll_string(
@@ -697,6 +819,8 @@ def main(_code, *args):
 
 "joinl": Command(
     geval=-1,
+    aevalname="joinl",
+    gevalnum=2,
     aevalcode="""
 def main(_code, arg):
     return rll_string(
@@ -706,6 +830,8 @@ def main(_code, arg):
 
 "open": Command(
     geval=-1,
+    aevalname="open",
+    gevalnum=2,
     aevalcode="""
 def main(_File, _Mode, _WriteThis=""):
 
@@ -737,6 +863,8 @@ def main(_File, _Mode, _WriteThis=""):
 
 "malloc": Command(
     geval=1,
+    aevalname="malloc",
+    gevalnum=1,
     aevalcode="""
 def main(bar):
     var = str(bar)
@@ -749,6 +877,7 @@ def main(bar):
 
 "vars": Command(
     geval=0,
+    aevalname="vars",
     aevalcode="""
 def main():
     ret = {}
@@ -760,6 +889,7 @@ def main():
 
 "funcs": Command(
     geval=0,
+    aevalname="funcs",
     aevalcode="""
 def main():
     ret = []
@@ -773,6 +903,8 @@ def main():
 
 "__ioos.os_call": Command(
     geval=-1,
+    aevalname="__ioos.os_call",
+    gevalnum=1,
     aevalcode="""
 def main(__IoCode):
     import os
@@ -784,6 +916,7 @@ def main(__IoCode):
 
 "__iorl.get_modules": Command(
     geval=0,
+    aevalname="__iorl.get_modules",
     aevalcode="""
 def main():
     return rll_array(
@@ -794,6 +927,7 @@ def main():
 
 "__iorl.get_ast": Command(
     geval=0,
+    aevalname="__iorl.get_ast",
     aevalcode="""
 def main():
     return rll_string(str(_vm.code))
@@ -802,6 +936,7 @@ def main():
 
 "__iowr.delete_humans": Command(
     geval=0,
+    aevalname="__iowr.delete_humans",
     aevalcode="""
 def main(*args):
     import time
