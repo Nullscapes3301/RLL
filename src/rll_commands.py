@@ -717,6 +717,16 @@ def main(_Code):
         _vm.rll_eval(p)
     """),
 
+"call": Command(
+    geval=-1,
+    aevalname="call",
+    gevalnum=2,
+    aevalcode="""
+def main(fname, args):
+    return _vm.rll_eval([str(fname), *args])
+"""
+),
+
 "import": Command(
     geval=1,
     aevalname="import",

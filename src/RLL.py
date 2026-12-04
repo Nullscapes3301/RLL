@@ -134,8 +134,6 @@ Options:
                     oi.globals["__ps2__"] = rll_string("... ")
                     tung = input(oi.globals["__ps1__"])
 
-                if tung.strip() == "exit":
-                    break
                 if os(tung):
                     while True:
 

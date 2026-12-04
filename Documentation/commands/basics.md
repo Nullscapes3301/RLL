@@ -1,9 +1,5 @@
 # Funciones basicas
 
-## rem
-
-Se indica su funcionamiento en /Documentation/syntax.md
-
 ## pass
 
 pass es la funcion mas simple de RLL, no recibe ningun argumento y no hace nada, es muy util cuand por ejemplo un if tiene un comportamiento para el bloque si pero no para el bloque else:
@@ -103,13 +99,7 @@ salida:
 Hola mundo!
 ```
 
-## eval
-
-Recibe un array y lo ejecuta en el formato del AST, por ejemplo
-
-```rll
-(eval ["print" "Hola mundo!"])
-```
+Si el codigo contiene una sola expresion se retornara su resultado
 
 ## vars
 

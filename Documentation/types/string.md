@@ -51,4 +51,8 @@ Tambien tiene \x?? como en python, pones
 
 \x
 
-Y pones dos caracteres extra que son un numero hexadecimal del 0 al 255 se reempalzara por el caracter correspondiente.
+Y pones dos caracteres extra que son un numero hexadecimal del 0 al 255 se reempalzara por el caracter correspondiente. O tambien puedes ponerlo tipo
+
+\0
+
+Y poner los dos digitos siguientes en octal

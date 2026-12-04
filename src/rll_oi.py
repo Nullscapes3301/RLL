@@ -195,8 +195,10 @@ SOFTWARE.{clr.reset}\
             print(f"""\
 {clr.rojo}Fatal Error:{clr.reset}
     {msg}
+
 {clr.amarillo}Error message:{clr.reset}
     {err}
+
 {clr.cyan}At file:{clr.reset}
     {self.file}\
 {act}\

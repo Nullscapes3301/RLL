@@ -60,7 +60,7 @@ def lexer(source):
         r'\"': '"',
         r'\r': '\r',
         r'\n': '\n',
-        r'\b': '\x07',
+        r'\b': '\a',
         r"\0": "\x00",
         r'\\': '\\',
     }
@@ -74,6 +74,9 @@ def lexer(source):
         elif re.fullmatch(r'\\x[0-9a-fA-F]{2}', value):
             return chr(int(value[2:], 16))
 
+        elif re.fullmatch(r'\\0[0-7]{2}', value):
+            return chr(int(value[2:], 8))
+
         return value
 
     for value in re.findall(pattern, source):
@@ -83,7 +86,7 @@ def lexer(source):
         elif value.startswith('"'):
             string = value[1:-1]
             string = re.sub(
-                r'\\x[0-9a-fA-F]{2}|\\.',
+                r'\\x[0-9a-fA-F]{2}|\\0[0-7]{2}|\\.',
                 unescape,
                 string
             )
