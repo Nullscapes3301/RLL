@@ -177,18 +177,18 @@ SOFTWARE.{clr.reset}\
             if isinstance(err, RllErrorMsg):
                 msg = "Raised error"
             if self.actual != "<root>":
-                act = f"\n{clr.verde}At place:{clr.reset}\n    {clr.rojo}{self.actual}"
-                son = "~" # poner el primer caracter de la funcion que es '(' coon el simbolo de "extra"
+                act = f"\n\n{clr.verde}At place:{clr.reset}\n    {clr.rojo}{self.actual}"
+
+                son = "~"
                 rs = False
-                for char in str(self.actual)[1:]:
-                    if rs:
+                for char in self.actual[1:]:
+                    if char == ")":
                         son += "~"
-                        continue
-                    if char == " ":
+                        break
+                    elif char == " ":
                         rs = True
-                        son += "~"
-                        continue
-                    son += "^" # sombrero
+                    son += "~" if rs else "^"
+
                 act += f"\n    {clr.rojo}{son}{clr.reset}"
             else:
                 act=""

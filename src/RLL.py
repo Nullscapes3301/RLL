@@ -145,6 +145,7 @@ Options:
                         if tng.strip() == "":
                             break
                         tung += "\n" + tng
+
                 oi.prompt = tung
                 oi() # __call__ ejecuta el prompt
                 exitc = 0
