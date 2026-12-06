@@ -52,6 +52,8 @@ class RllOi: # RLL Official Interpreter
     ):
         self.prompt = prompt
         self.raiseerr = rr
+        from rll_bi_lib import bi_lib_list as bll
+        self.bi_lib_list = bll
 
         if abspath:
             self.file = os.path.abspath(file)
@@ -197,10 +199,7 @@ SOFTWARE.{clr.reset}\
     {msg}
 
 {clr.amarillo}Error message:{clr.reset}
-    {err}
-
-{clr.cyan}At file:{clr.reset}
-    {self.file}\
+    {err}\
 {act}\
 """)
             exit_code =  1
@@ -229,43 +228,55 @@ SOFTWARE.{clr.reset}\
 
     def rll_include(self, _ModuleName):
         # stdlib_path no se usa aqui, se usa dentro del comando import
-        # que incluye archivos desde la stdlib.
+        #  que incluye archivos desde la stdlib.
         _ModuleName = str(_ModuleName)
-
         if _ModuleName in self.imports:
             return
 
-        if os.path.isdir(_ModuleName):
-            _ModuleName = os.path.join(_ModuleName, "__init__.rkll")
+        if _ModuleName in self.bi_lib_list:
+            self.bi_lib_list[_ModuleName](self)
+            self.imports.append(_ModuleName)
+            return
+
+        module_path = _ModuleName
+        stdlib_path = self.stdlib_path
+        if stdlib_path is not None:
+            stdlib_path = os.path.abspath(stdlib_path)
+        if not os.path.isabs(module_path):
+            external_path = os.path.abspath(
+                os.path.join(self.focus, module_path)
+            )
         else:
-            old = _ModuleName
-            if not _ModuleName.endswith(".rkll"):
-                _ModuleName = _ModuleName + ".rkll"
-            if not os.path.exists(_ModuleName):
-                _ModuleName = old + ".rdll"
-            if not os.path.exists(_ModuleName):
-                raise ModuleNotFoundError(f"No module named '{os.path.basename(old)}'")
-
-        if not self.stdlib_path is None:
-            if self.stdlib_path in _ModuleName:
-                if not os.path.exists(self.stdlib_path):
-                    raise ImportError(f"This instance of RLL doesn't have a valid stdlib directory: {self.stdlib_path}")
-
-        try:
-            if _ModuleName.endswith(".rkll"):
-                with open(_ModuleName, encoding="utf-8") as file:
-                    rll_code = file.read()
-            else: # termina en rdll
-                rll_code = None
-        except FileNotFoundError:
-            if os.path.basename(_ModuleName).endswith(".rkll"):
-                nn = os.path.basename(_ModuleName)[:-5]
-            else:
-                nn = os.path.basename(_ModuleName)
-            raise ModuleNotFoundError(f"No module named '{nn}'")
+            external_path = os.path.abspath(module_path)
+        module_path = external_path
+        if os.path.isdir(module_path):
+            module_path = os.path.join(
+                module_path,
+                "__init__.rkll"
+            )
+        elif not module_path.endswith((".rkll", ".rdll")):
+            old = module_path
+            if os.path.isfile(old + ".rkll"):
+                module_path = old + ".rkll"
+            elif os.path.isfile(old + ".rdll"):
+                module_path = old + ".rdll"
+        if not os.path.isfile(module_path):
+            nn = os.path.basename(_ModuleName)
+            for ext in (".rkll", ".rdll"):
+                if nn.endswith(ext):
+                    nn = nn[:-len(ext)]
+                    break
+            raise ModuleNotFoundError(
+                f"No module named '{nn}'"
+            )
+        if module_path.endswith(".rkll"):
+            with open(module_path, encoding="utf-8") as file:
+                rll_code = file.read()
+        else:
+            rll_code = None
+        _ModuleName = module_path
 
         self.imports.append(_ModuleName)
-
         if rll_code is None:
             dll = CDLL(_ModuleName)
             funcs = (c_char_p * 256).in_dll(dll, "_rll_funcs")

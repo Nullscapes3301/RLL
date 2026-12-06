@@ -196,7 +196,10 @@ class RllType(BaseRllObj):
             return self.__data__ % unself
 
     def __hash__(self):
-         return self.__data__.__hash__()
+        try:
+            return hash(self.__data__)
+        except TypeError:
+            raise TypeError(f"cannot use {self.__name__} as a dict key")
 
 class rll_array(RllType):
     def __init__(self, data):
@@ -223,8 +226,10 @@ class rll_string(RllType):
         super().__init__("string", data)
     def __mul__(self, unself):
         return rll_string(self.__data__ * int(unself))
-    def __repr__(self):
+    def __str__(self):
         return self.__data__
+    def __repr__(self):
+        return f'"{self.__data__}"'
     def __pypy__(self):
         return self.__data__
 class rll_number(RllType):

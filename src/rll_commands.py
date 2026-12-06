@@ -98,7 +98,7 @@ class Command(BaseRllObj):
             if self.__code__ is None:
                 self.__code__ = compile(
                     self.__aevalcode__,
-                    "<rll-command>",
+                    self.__aevalname__,
                     "exec"
                 )
 
@@ -637,9 +637,12 @@ def main(_char):
 def main(*ast):
     d = {}
     for a in ast:
-        key = _vm.rll_eval(a[0])
-        value = _vm.rll_eval(a[1])
-        d[key] = value
+        try:
+            key = _vm.rll_eval(a[0])
+            value = _vm.rll_eval(a[1])
+            d[key] = value
+        except IndexError:
+            raise SyntaxError(f"Expected a pair key-value, not {repr(a)}")
     return rll_dict(
         d
     )
@@ -733,6 +736,9 @@ def main(fname, args):
     gevalnum=1,
     aevalcode=r"""
 def main(_ModuleName):
+    if str(_ModuleName) in _vm.bi_lib_list:
+        _vm.rll_include(_ModuleName)
+        return
     if _vm.stdlib_path is None:
         raise ImportError("Cannot see the stdlib")
     ttt = _vm.stdlib_path + "\\" + str(_ModuleName)

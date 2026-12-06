@@ -56,8 +56,9 @@ Options:
 --?                                 Show this message
 --version                           Show RLL version
 --repl [ -q ]                       Start the RLL repl
-         -q                         No banner at the beginning of the REPL
---sm                                Show installed modules
+         -q                          No banner at the beginning of the REPL
+--sm [-b]                           Show installed modules
+      -b                             Show modules without format
 --n                                 Nothing
 --N                                 Nothing but exit with code 1
 --license                           Show the license
@@ -70,14 +71,35 @@ Options:
 
     case "--sm":
         try:
+            bare = False
+            if "-b" in argv:
+                bare = True
             temp = RllOi(warn=False)
+
+            for i in temp.bi_lib_list:
+                if bare:
+                    print(i)
+                else:
+                    print(f"<sys> {i}")
+
             for i in os.listdir(str(temp.stdlib_path)):
                 m = i
+
                 if i.endswith(".rkll"):
                     m = i[:-5]
-                print(m)
+
+                path = os.path.join(str(temp.stdlib_path), i)
+
+                if bare:
+                    print(m)
+                else:
+                    if os.path.isdir(path):
+                        print(f"<pkg> {m}")
+                    else:
+                        print(f"<mod> {m}")
+
         except FileNotFoundError:
-            print("Not library to see")
+            print("No library to see")
             exit(1)
 
     case "--c":
