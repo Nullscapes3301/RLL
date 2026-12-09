@@ -211,6 +211,8 @@ class rll_array(RllType):
         ret = ret[:-1] # quitar el espacio que sobra
         ret += "]"
         return ret
+    def __int__(self):
+        return len(self.__data__)
     def __pypy__(self):
         ret = []
         for elem in self.__data__:
@@ -253,6 +255,8 @@ class rll_dict(RllType):
         ret = ret[:-1] # quitar el espacio extra
         ret += ")"
         return ret
+    def __int__(self):
+        return len(self.__data__)
     def __pypy__(self):
         ret = {}
         for key in self.__data__:

@@ -26,13 +26,6 @@ SOFTWARE.
 from rll_types import *
 from rll_commands import Command
 
-def _pytypes(vm):
-    vm.globals["pytypes.pybuiltins.types.singletons.None"] = None
-    vm.globals["pytypes.pybuiltins.types.singletons.True"] = True
-    vm.globals["pytypes.pybuiltins.types.singletons.False"] = False
-    vm.locals["pytypes.pybuiltins.types.classes.set"] = set
-    vm.locals["pytypes.pybuiltins.types.classes.tuple"] = tuple
-
 def _envenv(vm):
     import os
     vm.globals["env"] = vm.rllify(dict(os.environ))
@@ -46,9 +39,9 @@ def vanillamod(vm):
 {
     (set "out" "")
     (for "i" texts
+    {
         (set "out" (join "" out i))
-        (print "Out: " out)
-    )
+    })
     (rllsys._io "stdout" "write" out)
 })
 
@@ -57,28 +50,74 @@ def vanillamod(vm):
     (append "\\n" texts)
     (call "printf" texts)
 })
+
+(func "map" ["iter" "func"]
+{
+    (import "bdb")
+    (set "ret" [])
+    (for "i" iter
+        (append
+            (call func [i])
+            ret
+        )
+    )
+    (return ret)
+})
+
+(func ">=" ["a" "b"]
+    (| (== a b) (> a b))
+)
+
+(func "<=" ["a" "b"]
+    (| (== a b) (< a b))
+)
 """)]
     )
 
 def System32(vm):
     vm.locals["rllsys._io"] = Command(
-        aevalname="rllsys._io",
+        geval=-1,
         gevalnum=3,
+        aevalname="rllsys._io",
         aevalcode="""
 def main(op, command, arg):
     import sys
+    obj = None
     match str(op):
+
         case "stdin":
-            obj = sys.stdin
+
+            match str(command):
+                case "write":
+                    raise ValueError("Stdin isn't writable")
+                case "read":
+                    if not isinstance(arg, rll_number):
+                        raise TypeError(f"Expected a number, not a {arg.__name__}")
+                    if int(arg) == 0:
+                        arg = None
+                    else:
+                        arg = int(arg)
+                    sys.stdin.read(arg)
+                case _:
+                    raise ValueError(f"Unknown operation for stdin: {command}")
+
         case "stdout":
-            obj = sys.stdout
+
+            match str(command):
+                case "write":
+                    if not isinstance(arg, rll_string):
+                        raise TypeError(f"Expected a string, not a {arg.__name__}")
+                    sys.stdout.write(str(arg))
+                case "read":
+                    raise ValueError("Stdout isn't readable")
+                case _:
+                    raise ValueError(f"Unknown operation for stdout: {command}")
+    
         case _:
-            raise ValueError(f"Unknown I/O operation: ")
-    getattr(obj, str(command))(str(arg))
+            raise ValueError(f"Unknown I/O operation: {op}")
 """)
 
 bi_lib_list = {
-    "pytypes": _pytypes,
     "env": _envenv,
     "rllsys": System32,
     "vanilla": vanillamod

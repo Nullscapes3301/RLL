@@ -45,8 +45,13 @@ class Command(BaseRllObj):
             aeval=True,
             geval=0,
             aevalcode="",
-            gevalnum=0
+            gevalnum=0,
+            gevalmin=False
         ):
+        self.__gevalmin__ = gevalmin
+        """
+        gevalmin es para si mostrar minimum en el traceback de ArgumentsFault
+        """
         self.__aevalname__ = aevalname
         """
         aevalname es el nombre del comando, por ejemplo "print" o "func"
@@ -129,8 +134,12 @@ class Command(BaseRllObj):
                         s = ""
                     else:
                         s = "s"
-                    raise ArgumentsFault(f"Function {self.__aevalname__} got {len(args)} argument{s}, expected {self.__gevalnum__}")
-                raise e
+                    if self.__gevalmin__:
+                        minm = "minimum "
+                    else:
+                        minm = ""
+                    raise ArgumentsFault(f"Function {self.__aevalname__} got {len(args)} argument{s}, expected {minm}{self.__gevalnum__}")
+                raise
             if isinstance(ret, RllType):
                 return ret
             else:
@@ -155,7 +164,7 @@ class Command(BaseRllObj):
                 elif isinstance(self.__geval__, str):
                     kwarg = []
                     for i in largs:
-                        kwarg.append(i)
+                        kwarg.append(_vm.rll_eval(i))
                     _vm.globals[self.__geval__] = _vm.rllify(kwarg)
                 else:
                     raise TypeError("Invalid type for function arguments specification")
@@ -186,31 +195,6 @@ commands = {
 
 # io
 
-"print": Command(
-    geval=-1,
-    aevalname="print",
-    aevalcode="""
-def main(*args):
-    print(''.join(str(arg) for arg in args))
-    """),
-
-"printf": Command(
-    geval=-1,
-    aevalname="printf",
-    aevalcode="""
-def main(*args):
-    print(''.join(str(arg) for arg in args), end="")
-    """),
-
-"input": Command(
-    geval=-1,
-    aevalname="input",
-    gevalnum=1,
-    aevalcode="""
-def main(_prompt):
-    return rll_string(input(_prompt))
-    """),
-
 "license": Command(
     geval=0,
     aevalname="license",
@@ -225,7 +209,6 @@ def main():
 "pass": Command(
     geval=0,
     aevalname="pass",
-    gevalnum=0,
     aevalcode="""
 def main():
     pass
@@ -238,6 +221,8 @@ def main():
     aevalcode="""
 def main(_ExitCode=0):
     import sys
+    if type(_ExitCode) not in (int, rll_number):
+        raise TypeError("Cannot exit with a code that isn't a number")
     sys.exit(int(_ExitCode))
     """),
 
@@ -260,7 +245,8 @@ def main(_VarName, _Value):
 def main(_VarName):
     if str(_VarName) in _vm.builtin_globals:
         raise TypeError("Builtin variables are not modificable")
-    _vm.rll_eval(str(_VarName))   # si la variable no existe, esto lanzara un error
+    if str(_VarName) not in _vm.globals:
+        raise NameError(f"name '{_VarName}' is not defined")
     del _vm.globals[_VarName]
 """
 ),
@@ -274,8 +260,7 @@ def main(_VarName):
     if str(_VarName) in _vm.builtin_globals:
         raise TypeError("Builtin variables are not modificable")
     if str(_VarName) not in _vm.locals:
-        _vm.rll_eval([str(_VarName)])   # si la funcion no existe, esto lanzara un error y de paso
-                                        # evitara que copie el mensaje de error
+        raise NameError(f"name '{_VarName}' is not defined")
     del _vm.locals[_VarName]
 """
 ),
@@ -441,26 +426,6 @@ def main(_a1, _b2):
     return rll_number(_a1 != _b2)
     """),
 
-
-"<=": Command(
-    geval=2,
-    aevalname="<=",
-    gevalnum=2,
-    aevalcode="""
-def main(_a1, _b2):
-    return rll_number(_a1 <= _b2)
-    """),
-
-">=": Command(
-    geval=2,
-    aevalname=">=",
-    gevalnum=2,
-    aevalcode="""
-def main(_a1, _b2):
-    return rll_number(_a1 >= _b2)
-    """),
-
-
 "<": Command(
     geval=2,
     aevalname="<",
@@ -511,7 +476,7 @@ def main(_IndexNum, _List, _Val):
     aevalcode="""
 def main(_IndexNum, _List):
     if not isinstance(_List, (rll_array, rll_dict)):
-        raise TypeError("setelem only works with arrays and dicts")
+        raise TypeError("delelem only works with arrays and dicts")
     del _List[_IndexNum]
     """),
 
@@ -533,25 +498,10 @@ def main(_Data, _List):
     gevalnum=1,
     aevalcode="""
 def main(_list):
+        if not isinstance(_List, rll_array):
+        raise TypeError(f"Cannot pop an element to a {_List.__name__}")
     return _vm.rllify(_list.__data__.pop())
     """),
-
-"map": Command(
-    geval=-1,
-    aevalname="map",
-    gevalnum=2,
-    aevalcode="""
-def main(_list, _func_name):
-    ret = []
-    for i in _list:
-        ret.append(
-            _vm.rll_eval(
-                [str(_func_name), i]
-            )
-        )
-    return _vm.rllify(ret)
-"""
-),
 
 # Condicional
 
@@ -819,6 +769,7 @@ def main(_try, _e, _except):
     aevalcode="""
 def main(_MacroName, _MacroCode):
     _vm.locals[str(_MacroName)] = Command(
+        aevalname=str(_MacroName),
         aeval = False,
         geval = [],
         aevalcode = _MacroCode
@@ -827,6 +778,8 @@ def main(_MacroName, _MacroCode):
 
 "join": Command(
     geval=-1,
+    gevalmin=True,
+    gevalnum=1,
     aevalname="join",
     aevalcode="""
 def main(_code, *args):
@@ -839,7 +792,7 @@ def main(_code, *args):
     geval=-1,
     aevalname="concat",
     aevalcode="""
-def main(_code, *args):
+def main(*args):
     return rll_string(
         str(" ").join(str(x) for x in args)
     )
