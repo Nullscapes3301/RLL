@@ -37,13 +37,25 @@ def _envenv(vm):
     import os
     vm.globals["env"] = vm.rllify(dict(os.environ))
 
-def site(vm):
+def vanillamod(vm):
     vm.rll_eval(
         ["exec", rll_string("""
 (import "rllsys")
-(func "print" ["message"]
+
+(func "printf" "texts"
 {
-    (rllsys._io)
+    (set "out" "")
+    (for "i" texts
+        (set "out" (join "" out i))
+        (print "Out: " out)
+    )
+    (rllsys._io "stdout" "write" out)
+})
+
+(func "print" "texts"
+{
+    (append "\\n" texts)
+    (call "printf" texts)
 })
 """)]
     )
@@ -62,12 +74,12 @@ def main(op, command, arg):
             obj = sys.stdout
         case _:
             raise ValueError(f"Unknown I/O operation: ")
-    arg = _vm.rllyfi()
+    getattr(obj, str(command))(str(arg))
 """)
 
 bi_lib_list = {
     "pytypes": _pytypes,
     "env": _envenv,
     "rllsys": System32,
-    "site": site
+    "vanilla": vanillamod
 }

@@ -138,20 +138,27 @@ class Command(BaseRllObj):
         else:
             _original_globals = _vm.globals.copy()
             try:
-                evaluated_args = [
-                    _vm.rll_eval(arg) for arg in largs
-                ]
+                if isinstance(self.__geval__, list): 
+                    evaluated_args = [
+                        _vm.rll_eval(arg) for arg in largs
+                    ]
 
-                if len(evaluated_args) != len(self.__geval__):
-                    if len(evaluated_args) == 1:
-                        s = ""
-                    else:
-                        s = "s"
-                    raise ArgumentsFault(f"Function {self.__aevalname__} got {len(evaluated_args)} argument{s}, expected {len(self.__geval__)}")
+                    if int(len(evaluated_args)) != int(len(self.__geval__)):
+                        if len(evaluated_args) == 1:
+                            s = ""
+                        else:
+                            s = "s"
+                        raise ArgumentsFault(f"Function {self.__aevalname__} got {len(evaluated_args)} argument{s}, expected {len(self.__geval__)}")
 
-                for r in range(len(self.__geval__)):
-                    _vm.globals[str(self.__geval__[r])] = evaluated_args[r]
-
+                    for r in range(len(self.__geval__)):
+                        _vm.globals[str(self.__geval__[r])] = evaluated_args[r]
+                elif isinstance(self.__geval__, str):
+                    kwarg = []
+                    for i in largs:
+                        kwarg.append(i)
+                    _vm.globals[self.__geval__] = _vm.rllify(kwarg)
+                else:
+                    raise TypeError("Invalid type for function arguments specification")
                 ret = _vm.rll_eval(self.__aevalcode__)
             finally:
                 for var in _vm.globals:
@@ -279,7 +286,7 @@ def main(_VarName):
     gevalnum=3,
     aevalcode="""
 def main(_FuncName, _FuncVars, _FuncCode):
-    _vm.locals[str(_FuncName)] = Command(aevalname=str(_FuncName), aeval=False, geval=list(_FuncVars), aevalcode=_FuncCode)
+    _vm.locals[str(_FuncName)] = Command(aevalname=str(_FuncName), aeval=False, geval=_vm.rllyfi(_FuncVars), aevalcode=_FuncCode)
     """),
 
 # Operadores matematicos

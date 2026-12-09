@@ -48,10 +48,12 @@ class RllOi: # RLL Official Interpreter
             file="<¿?>",
             abspath=True,
             warn=True,
-            rr=False
+            rr=False,
+            vanilla=True
     ):
         self.prompt = prompt
         self.raiseerr = rr
+        self.vanilla = vanilla
         from rll_bi_lib import bi_lib_list as bll
         self.bi_lib_list = bll
 
@@ -168,6 +170,8 @@ SOFTWARE.{clr.reset}\
 
         try:
             global a
+            if self.vanilla:
+                self.prompt = f'(import "vanilla") {self.prompt}'
             self.l = self.lexer(self.prompt)
             self.code = self.parser(self.l)
             for a in self.code:
@@ -233,6 +237,8 @@ SOFTWARE.{clr.reset}\
             return rll_number(0)
 
     def rllyfi(self, typed):
+        if not hasattr(typed, "__pypy__"):
+            return typed
         return typed.__pypy__()
 
     def rll_include(self, _ModuleName):
