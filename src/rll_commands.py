@@ -643,6 +643,8 @@ def main(*ast):
             d[key] = value
         except IndexError:
             raise SyntaxError(f"Expected a pair key-value, not {repr(a)}")
+        except TypeError:
+            raise TypeError(f"cannot use {self.__name__} as a dict key")
     return rll_dict(
         d
     )

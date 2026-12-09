@@ -23,6 +23,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 
+# @
+
 from rll_oi import RllOi
 from sys import argv
 import sys
@@ -57,8 +59,7 @@ Options:
 --version                           Show RLL version
 --repl [ -q ]                       Start the RLL repl
          -q                          No banner at the beginning of the REPL
---sm [-b]                           Show installed modules
-      -b                             Show modules without format
+--rip <command> [ arg ]             RLL packages manager
 --n                                 Nothing
 --N                                 Nothing but exit with code 1
 --license                           Show the license
@@ -69,38 +70,9 @@ Options:
 --w <key> <content>                 Modify a manifest key\
 """)
 
-    case "--sm":
-        try:
-            bare = False
-            if "-b" in argv:
-                bare = True
-            temp = RllOi(warn=False)
-
-            for i in temp.bi_lib_list:
-                if bare:
-                    print(i)
-                else:
-                    print(f"<sys> {i}")
-
-            for i in os.listdir(str(temp.stdlib_path)):
-                m = i
-
-                if i.endswith(".rkll"):
-                    m = i[:-5]
-
-                path = os.path.join(str(temp.stdlib_path), i)
-
-                if bare:
-                    print(m)
-                else:
-                    if os.path.isdir(path):
-                        print(f"<pkg> {m}")
-                    else:
-                        print(f"<mod> {m}")
-
-        except FileNotFoundError:
-            print("No library to see")
-            exit(1)
+    case "--rip":
+        from rll_rip import rll_rip
+        rll_rip(RllOi, argv[2:], __file__)
 
     case "--c":
         temp = RllOi(
@@ -244,7 +216,7 @@ Options:
         else:
             if opcode.startswith("--"):
                 print(f"Unknown option: {opcode}")
-                print(f"If you need help, try \"{os.path.abspath(__file__)} --help\" or \"{os.path.abspath(__file__)} --?\"")
+                print(f"If you need help, try \"{os.path.abspath(__file__)}\" --?")
             else:
                 print(f"\"{opcode}\" no such file or directory")
             sys.exit(1)

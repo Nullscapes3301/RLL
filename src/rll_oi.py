@@ -150,6 +150,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.{clr.reset}\
 """
+        
+        os.environ["RLL_INJECTION"] = "1"
+        os.environ["RLL_VERSION"]   = str(self.globals["__version__"])
 
     def __call__(self):
         exit_code = 0
@@ -217,9 +220,15 @@ SOFTWARE.{clr.reset}\
         elif isinstance(typed, (int, float, Decimal) ):
             return rll_number(Decimal(str(typed)))
         elif isinstance(typed, dict):
-            return rll_dict(typed)
+            ret = {}
+            for key in typed:
+                ret[self.rllify(key)] = self.rllify(typed[key])
+            return rll_dict(ret)
         elif isinstance(typed, (list, tuple)):
-            return rll_array(list(typed))
+            son = []
+            for elem in typed:
+                son.append(self.rllify(elem))
+            return rll_array(son)
         else:
             return rll_number(0)
 
