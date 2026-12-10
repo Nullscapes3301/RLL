@@ -102,3 +102,22 @@ salida:
 0
 1
 ```
+
+Pero si quieres tener argumentos infinitos como los comandos builtin, en ves de declarar los argumentos 
+con una lista.
+Lo haces directamente con un string, al llamar a la funcion la variable con ese nombre recibira el valor
+de una lista que contiene todos los argumentos dados, si no se otorgo ningun argumentos la lista estara
+vacia.
+
+```rll
+(func "sum" "nums"
+{
+    (set "r" 0)
+    (for "n" nums
+        (set "r"
+            (+ r n)
+        )
+    )
+    (return r)
+})
+```

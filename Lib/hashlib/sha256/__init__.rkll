@@ -20,7 +20,7 @@
 
 (import "hashlib/sha256/bitwise")
 (import "hashlib/sha256/sigmas")
-(import "utf8")
+(import "encodings/utf8")
 (import "hashlib/sha256/constants")
 (import "range")
 (import "hashlib/sha256/sha256")

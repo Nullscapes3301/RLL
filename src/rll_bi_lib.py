@@ -51,17 +51,71 @@ def vanillamod(vm):
     (call "printf" texts)
 })
 
+(func "input" ["p"]
+{
+    (printf p)
+    (set "ua"
+        (rllsys._io "stdin" "read" 0)
+    )
+    (return ua)
+})
+
+(macro "pass" 0)
+
+(func "¬" ["a"]
+    (if a
+        0
+        1
+    )
+)
+
+(func "!=" ["a" "b"]
+    (¬ (== a b))
+)
+
+(func "sum" ["nums"]
+{
+    (set "r" 0)
+    (for "n" nums
+        (set "r"
+            (+ r n)
+        )
+    )
+    (return r)
+})
+
+(func "nop" "nargs" (pass))
+(func "rop" ["expr"]
+    expr
+)
+
+(func "lst" ["list"]
+{
+    (set "l" [])
+    (for "i" list
+        (append i l)
+    )
+    (return l)
+})
+
 (func "map" ["iter" "func"]
 {
     (import "bdb")
     (set "ret" [])
     (for "i" iter
+    {
         (append
             (call func [i])
             ret
         )
-    )
+    })
     (return ret)
+})
+
+(func "pop" ["list"]
+{
+    (return (getelem -1 list))
+    (delelem -1 list)
 })
 
 (func ">=" ["a" "b"]
@@ -93,11 +147,14 @@ def main(op, command, arg):
                 case "read":
                     if not isinstance(arg, rll_number):
                         raise TypeError(f"Expected a number, not a {arg.__name__}")
+
                     if int(arg) == 0:
-                        arg = None
+                        result = sys.stdin.readline()
+                        result = result.removesuffix("\\n").removesuffix("\\r")
                     else:
-                        arg = int(arg)
-                    sys.stdin.read(arg)
+                        result = sys.stdin.read(int(arg))
+
+                    return rll_string(result)
                 case _:
                     raise ValueError(f"Unknown operation for stdin: {command}")
 

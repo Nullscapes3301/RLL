@@ -206,14 +206,6 @@ def main():
 
 # funciones basicas
 
-"pass": Command(
-    geval=0,
-    aevalname="pass",
-    aevalcode="""
-def main():
-    pass
-    """),
-
 "exit": Command(
     geval=1,
     aevalname="exit",
@@ -374,16 +366,6 @@ def main(_a, _b):
     return rll_number(a or b)
 """),
 
-"¬": Command(
-    geval=-1,
-    aevalname="¬",
-    gevalnum=1,
-    aevalcode="""
-def main(_a):
-    a = bool(_a)
-    return rll_number(not a)
-"""),
-
 # Funciones
 
 "len": Command(
@@ -415,15 +397,6 @@ def main(_o):
     aevalcode="""
 def main(_a1, _b2):
     return rll_number(_a1 == _b2)
-    """),
-
-"!=": Command(
-    geval=2,
-    aevalname="!=",
-    gevalnum=2,
-    aevalcode="""
-def main(_a1, _b2):
-    return rll_number(_a1 != _b2)
     """),
 
 "<": Command(
@@ -492,17 +465,6 @@ def main(_Data, _List):
     return _List
     """),
 
-"pop": Command(
-    geval=1,
-    aevalname="pop",
-    gevalnum=1,
-    aevalcode="""
-def main(_list):
-        if not isinstance(_List, rll_array):
-        raise TypeError(f"Cannot pop an element to a {_List.__name__}")
-    return _vm.rllify(_list.__data__.pop())
-    """),
-
 # Condicional
 
 "if": Command(
@@ -537,6 +499,10 @@ def main(_Condition, _Code):
     gevalnum=3,
     aevalcode="""
 def main(_VarName, _IterVar, _IterCode):
+    if str(_VarName) in _vm.globals:
+        old = _vm.globals[str(_VarName)]
+    else:
+        old = None
     try:
         for i in _vm.rll_eval(_IterVar):
             i = _vm.rllify(i)
@@ -544,7 +510,10 @@ def main(_VarName, _IterVar, _IterCode):
             if bool(_vm.rll_eval(_IterCode)):
                 break
     finally:
-        del _vm.globals[str(_VarName)]
+        if old is None:
+            _vm.globals.pop(str(_VarName), None)
+        else:
+            _vm.globals[str(_VarName)] = old
 """
 ),
 
@@ -641,15 +610,6 @@ def main(iterlist):
     return rll_number(0)
 """
 ),
-
-"lst": Command(
-    geval=1,
-    aevalname="lst",
-    gevalnum=1,
-    aevalcode="""
-def main(_TungSahur):
-    return rll_array(list(_TungSahur))
-    """),
 
 "list": Command(
     geval=-1,
@@ -794,7 +754,7 @@ def main(_code, *args):
     aevalcode="""
 def main(*args):
     return rll_string(
-        str(" ").join(str(x) for x in args)
+        " ".join(str(x) for x in args)
     )
     """),
 
@@ -900,8 +860,8 @@ def main(__IoCode):
     aevalname="__iorl.get_modules",
     aevalcode="""
 def main():
-    return rll_array(
-        rll_string(str(i)) for i in _vm.imports
+    return _vm.rllify(
+        _vm.imports
     )
 """
 ),
