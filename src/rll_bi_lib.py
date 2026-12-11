@@ -69,6 +69,8 @@ def vanillamod(vm):
     )
 )
 
+(set "..." 0)
+
 (func "!=" ["a" "b"]
     (¬ (== a b))
 )
@@ -85,7 +87,8 @@ def vanillamod(vm):
 })
 
 (func "nop" "nargs" (pass))
-(func "rop" ["expr"]
+
+(func "eval" ["expr"]
     expr
 )
 
@@ -100,7 +103,6 @@ def vanillamod(vm):
 
 (func "map" ["iter" "func"]
 {
-    (import "bdb")
     (set "ret" [])
     (for "i" iter
     {

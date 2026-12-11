@@ -33,11 +33,10 @@
 (func "unique" (list "_list ")
 {
     (set "ret" (list) )
-    (set "elems")
+    (set "elems" [])
     (for "elem" _list
     {
-        (if 
-            (inside elem elems)
+        (if (inside elem elems)
             (pass)
             (append elem ret)
         )

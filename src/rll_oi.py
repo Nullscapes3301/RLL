@@ -340,7 +340,7 @@ SOFTWARE.{clr.reset}\
             if len(args) > 0:
                 tungs = " ..."
 
-            old = self.actual
+            old = self.actual # En caso de un error en el comando, que no se restaure
             self.actual = f"({opcode}{tungs})"
 
             # Manejar los bloques de comandos(el parser les pone como progn)

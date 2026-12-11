@@ -146,6 +146,7 @@ Module bytes: {modinf['bytes']}\
 """)
 
         case "-install":
+            # TODO: Tu que crees
             print("Your RLL version doesn't support module installation")
             sys.exit(1)
 
@@ -206,6 +207,7 @@ Module bytes: {modinf['bytes']}\
                 sys.exit(1)
 
             print(f"Removed module {module} succesfully")
+            print("Rest in peace.")
 
         case "-?":
             print("""\

@@ -23,7 +23,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 
-# @
+# @ \
 
 from rll_oi import RllOi
 from sys import argv
@@ -46,6 +46,7 @@ try:
     oi = RllOi(warn = False)
     if opcode is None and (oi.manifest["replab"].lower() == "true"):
         opcode = "--repl"
+    del oi
 except Exception:
     opcode = None
 
@@ -166,6 +167,7 @@ Options:
     case "--x":
         temp = RllOi()
         print("Warning: ¡RLL uses the character ´ to replace by something else!")
+        print("Warning: ¡All the values must be a string!")
         try:
             for key in temp.manifest:
                 print(f'"{key}" -> "{temp.manifest[key]}"')
