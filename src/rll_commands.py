@@ -145,7 +145,8 @@ class Command(BaseRllObj):
             else:
                 return _vm.rllify(ret)
         else:
-            _original_globals = _vm.globals.copy()
+            import copy
+            _original_globals = copy.deepcopy(_vm.globals)
             try:
                 if isinstance(self.__geval__, list): 
                     evaluated_args = [
