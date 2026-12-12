@@ -150,9 +150,8 @@ Module bytes: {modinf['bytes']}\
 """)
 
         case "-install":
-            # TODO: Tu que crees
-            print("Your RLL version doesn't support module installation")
-            sys.exit(1)
+            import rll_rip_install
+            rll_rip_install.main(argv[1:])
 
         case "-uninstall":
             temp = RllOi(warn=False)

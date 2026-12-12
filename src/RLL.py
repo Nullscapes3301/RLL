@@ -23,30 +23,23 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 
-# @ \
+# @
 
 from rll_oi import RllOi
 from sys import argv
 import sys
 from rll_vars import vars
 import os
-import urllib
-import urllib.request
 import json
 
 import rll_vars as rll_vars
 
 opcode = argv[1] if len(argv) > 1 else None
 
-def wget(url):
-    with urllib.request.urlopen(url) as response:
-        return response.read()
-
 try:
     oi = RllOi(warn = False)
     if opcode is None and (oi.manifest["replab"].lower() == "true"):
         opcode = "--repl"
-    del oi
 except Exception:
     opcode = None
 
@@ -100,11 +93,7 @@ Options:
     case "--repl":
         from rll_types import *
         import sys
-        oi = RllOi(
-            file="<rll-repl>",
-            abspath=False,
-            rec=True
-        )
+        oi = RllOi(file="<rll-repl>",abspath=False)
         oi.globals["__argv__"] = rll_array([])
         oi.globals["__ps1__"] = rll_string(">>> ")
         oi.globals["__ps2__"] = rll_string("... ")
@@ -122,7 +111,7 @@ Options:
             pass
         else:
             print(f"{clr.negrita}{clr.magenta}RLL {oi.globals['__version__']} on {sys.platform} by {oi.globals['__author__']}")
-            print(f"Type '(license)' or '(copyright)' for more information.{clr.reset}")
+            print(f"Type '(license)' for more information.{clr.reset}")
         exitc = 0
         while True:
             try:
@@ -171,7 +160,6 @@ Options:
     case "--x":
         temp = RllOi()
         print("Warning: ¡RLL uses the character ´ to replace by something else!")
-        print("Warning: ¡All the values must be a string!")
         try:
             for key in temp.manifest:
                 print(f'"{key}" -> "{temp.manifest[key]}"')
