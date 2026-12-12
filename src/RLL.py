@@ -100,7 +100,11 @@ Options:
     case "--repl":
         from rll_types import *
         import sys
-        oi = RllOi(file="<rll-repl>",abspath=False)
+        oi = RllOi(
+            file="<rll-repl>",
+            abspath=False,
+            rec=True
+        )
         oi.globals["__argv__"] = rll_array([])
         oi.globals["__ps1__"] = rll_string(">>> ")
         oi.globals["__ps2__"] = rll_string("... ")
@@ -118,7 +122,7 @@ Options:
             pass
         else:
             print(f"{clr.negrita}{clr.magenta}RLL {oi.globals['__version__']} on {sys.platform} by {oi.globals['__author__']}")
-            print(f"Type '(license)' for more information.{clr.reset}")
+            print(f"Type '(license)' or '(copyright)' for more information.{clr.reset}")
         exitc = 0
         while True:
             try:

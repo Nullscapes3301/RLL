@@ -49,8 +49,10 @@ class RllOi: # RLL Official Interpreter
             abspath=True,
             warn=True,
             rr=False,
-            vanilla=True
+            vanilla=True,
+            rec=False
     ):
+        self.rec = rec
         self.prompt = prompt
         self.raiseerr = rr
         self.vanilla = vanilla
@@ -214,7 +216,9 @@ SOFTWARE.{clr.reset}\
             __unset__(self)
             notvm()
 
-        return exit_code
+        if self.rec:
+            return exit_code
+        sys.exit(exit_code)
 
     def rllify(self, typed):
         if isinstance(typed, RllType):

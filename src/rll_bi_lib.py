@@ -114,6 +114,18 @@ def vanillamod(vm):
     (return ret)
 })
 
+(func "concat" "args"
+{
+    (set "ret" "")
+    (for "arg" args
+    {
+        (set "ret" (join "" ret arg))
+    })
+    (return ret)
+})
+
+(macro "copyright" (license))
+
 (func "pop" ["list"]
 {
     (return (getelem -1 list))

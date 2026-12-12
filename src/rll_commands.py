@@ -748,16 +748,6 @@ def main(_code, *args):
     )
     """),
 
-"concat": Command(
-    geval=-1,
-    aevalname="concat",
-    aevalcode="""
-def main(*args):
-    return rll_string(
-        " ".join(str(x) for x in args)
-    )
-    """),
-
 "joinl": Command(
     geval=-1,
     aevalname="joinl",

@@ -38,8 +38,8 @@ array
 
 ## concat
 
-Recibe infinitos argumentos y retorna un string que contiene a todos los argumentos unidos por espacios, es el equivalente de
+Recibe infinitos argumentos y retorna un string que contiene a todos los argumentos unidos, es el equivalente de
 
 ```rll
-(join " " ... )
+(join "" ... )
 ```
