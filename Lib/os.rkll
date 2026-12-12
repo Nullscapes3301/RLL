@@ -48,7 +48,7 @@
     (remove "temp")
 })
 
-(macro "sep" (if (== __system__ "nt") "\" "/" ) )
+(macro "sep" (if (== __system__ "nt") "\\" "/" ) )
 
 (func "chdir" (list "DirName")
   (if

@@ -37,12 +37,7 @@ def vanillamod(vm):
 
 (func "printf" "texts"
 {
-    (set "out" "")
-    (for "i" texts
-    {
-        (set "out" (join "" out i))
-    })
-    (rllsys._io "stdout" "write" out)
+    (rllsys._io "stdout" "write" (call "concat" texts))
 })
 
 (func "print" "texts"
@@ -73,6 +68,10 @@ def vanillamod(vm):
 
 (func "!=" ["a" "b"]
     (¬ (== a b))
+)
+
+(func "istype" ["value" "type"]
+    (== (type value) type)
 )
 
 (func "sum" ["nums"]
@@ -123,8 +122,6 @@ def vanillamod(vm):
     })
     (return ret)
 })
-
-(macro "copyright" (license))
 
 (func "pop" ["list"]
 {

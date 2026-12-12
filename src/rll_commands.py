@@ -660,7 +660,8 @@ def main(_ModuleName):
         return
     if _vm.stdlib_path is None:
         raise ImportError("Cannot see the stdlib")
-    ttt = _vm.stdlib_path + "\\" + str(_ModuleName)
+    import os
+    ttt = os.path.join(_vm.stdlib_path, str(_ModuleName))
     _vm.rll_include(ttt)
     """),
 

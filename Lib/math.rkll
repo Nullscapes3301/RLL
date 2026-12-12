@@ -33,6 +33,25 @@
     (return fact)
 })
 
+(func "floor" ["num"]
+{
+    (if (!= "number" (type num))
+        (raise "floor only works with numbers")
+        (pass)
+    )
+    (set "ret" "")
+    (for "i" num
+    {
+        (set "b" (== i "."))
+        (return b)
+        (if b
+            (pass)
+            (set "ret" (concat ret i))
+        )
+    })
+    (return (num ret))
+})
+
 (func "pow" (list "x" "y") (** x y) )
 
 (func "abs" (list "_n")
