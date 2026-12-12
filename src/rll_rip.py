@@ -36,9 +36,12 @@ def rll_rip(RllOi, argv, __file__):
     match argv[0]:
         case "-list":
             try:
+                spath = False
                 bare = False
                 if "-b" in argv:
                     bare = True
+                if "-p" in argv:
+                    spath = True
                 temp = RllOi(warn=False)
 
                 for i in temp.bi_lib_list:
@@ -50,7 +53,8 @@ def rll_rip(RllOi, argv, __file__):
                 for i in os.listdir(str(temp.stdlib_path)):
                     m = i
 
-                    m = os.path.splitext(i)[0]
+                    if not spath:
+                        m = os.path.splitext(i)[0]
 
                     path = os.path.join(str(temp.stdlib_path), i)
 
@@ -216,8 +220,9 @@ rll --rip <command> [ arg ]
 -install <pkg>         Install a package
 -uninstall <pkg>       Uninstall a package
 -search <pkg>          Search for a module
--list [ -b ]           List installed modules
+-list [ -b | -p ]           List installed modules
         -b              Without format
+        -p              Don't hide extension
 -?                     Show this message\
 """)
         case _:

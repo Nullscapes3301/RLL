@@ -182,13 +182,7 @@ class DllCommand:
     def __init__(self, func):
         self.func = func
     def __call__(self, *rargs):
-        args = []
-        for arg in rargs:
-            args.append(
-                _vm.rllyfi(
-                    _vm.rll_eval(arg)
-                )
-            )
+        args = map(_vm.rllyfi, rargs)
         return _vm.rllify(self.func(*args))
 
 commands = {
