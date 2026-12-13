@@ -199,7 +199,7 @@ Module bytes: {modinf['bytes']}\
                     except:
                         rmtree(os.path.join(temp.stdlib_path, module))
                 except PermissionError:
-                    print("Acces denied.")
+                    print("Access denied.")
                     sys.exit(1)
                 except:
                     print("Something failed while removing the module")
@@ -211,7 +211,7 @@ Module bytes: {modinf['bytes']}\
                     except:
                         rmtree(os.path.join(temp.stdlib_path, module))
                 except PermissionError:
-                    print("Acces denied.")
+                    print("Access denied.")
                     sys.exit(1)
                 except:
                     print("Something failed while removing the module")

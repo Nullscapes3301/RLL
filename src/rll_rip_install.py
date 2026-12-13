@@ -117,23 +117,32 @@ def main(args, RllOi):
         error(f'Could not find the directory to install: "{dir}"')
 
     if mk_dir:
-        os.makedirs(rdir)
+        try:
+            os.makedirs(dir)
+        except PermissionError:
+            error("Couldn't create the directory: Access denied")
+        except FileExistsError:
+            error("The package is already installed")
 
     for file in pkg_files:
         try:
             if file.startswith("/"):
                 file = file[1:]
-            fil = os.path.join(rdir, file)
+            fil = os.path.join(dir, file)
             with open(fil, "w") as f:
                 cont = wget(file)
                 print(f'Saving "{file}" as "{fil}"')
                 f.write(
                     cont
                 )
-                print(f'File "{file}" installed succefully as "{fil}"')
-        except PermissionError:
-            error("Access denied.")
+                print(f'File "{file}" downloaded successfully as "{fil}"')
         except OSError as err:
-            error(f"Something happened: {err}")
+            print(f"Error: {err}")
+            print("Warning: saved files wouldn't be erased")
+            r = input("Abort installation(y/N): ")
+            if r == "N":
+                continue
+            else:
+                error("Instalation aborted")
 
-    print(f"¡Package {pkgname} installed succefully!")
+    print(f"¡Package {pkgname} installed successfully!")
