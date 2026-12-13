@@ -151,7 +151,18 @@ Module bytes: {modinf['bytes']}\
 
         case "-install":
             import rll_rip_install
-            rll_rip_install.main(argv[1:])
+            if "-q" in argv:
+                class NoOut:
+                    def write(self, text):
+                        pass
+                    def flush(self):
+                        pass
+                    def isatty(self):
+                        return False
+                    def writable(self):
+                        return True
+                sys.stdout = NoOut()
+            rll_rip_install.main(argv[1:], RllOi)
 
         case "-uninstall":
             temp = RllOi(warn=False)
@@ -216,13 +227,14 @@ Module bytes: {modinf['bytes']}\
             print("""\
 RLL RIP Usage:
 rll --rip <command> [ arg ]
--install <pkg>         Install a package
--uninstall <pkg>       Uninstall a package
--search <pkg>          Search for a module
--list [ -b | -p ]           List installed modules
-        -b              Without format
-        -p              Don't hide extension
--?                     Show this message\
+-install <pkg> [ -q ]    Install a package
+                 -q       Silent mode
+-uninstall <pkg>         Uninstall a package
+-search <pkg>            Search for a module
+-list [ -b | -p ]        List installed modules
+        -b                Without format
+        -p                Don't hide extension
+-?                       Show this message\
 """)
         case _:
             print(f"Unknown option: {argv[0]}")
