@@ -23,7 +23,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 
-# @
+# @ \
 
 from rll_oi import RllOi
 from sys import argv
@@ -31,7 +31,6 @@ import sys
 from rll_vars import vars
 import os
 import json
-
 import rll_vars as rll_vars
 
 opcode = argv[1] if len(argv) > 1 else None
@@ -120,7 +119,7 @@ Options:
                 except KeyError:
                     oi.globals["__ps1__"] = rll_string(">>> ")
                     oi.globals["__ps2__"] = rll_string("... ")
-                    tung = input(oi.globals["__ps1__"])
+                    tung = input(f"{clr.magenta}{oi.globals['__ps1__']}{clr.reset}")
 
                 if os(tung):
                     while True:
@@ -128,7 +127,7 @@ Options:
                         try: tng = input(f"{clr.magenta}{oi.globals['__ps2__']}{clr.reset}")
                         except KeyError:
                             oi.globals["__ps2__"] = rll_string("... ")
-                            tng = input(oi.globals["__ps2__"])
+                            tng = input(f"{clr.magenta}{oi.globals['__ps2__']}{clr.reset}")
 
                         if tng.strip() == "":
                             break
@@ -139,6 +138,8 @@ Options:
                 exitc = 0
             except EOFError:
                 break
+            except ValueError:
+                raise SystemExit(1)
             except KeyboardInterrupt:
                 exitc += 1
                 if exitc > 5:

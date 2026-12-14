@@ -210,7 +210,7 @@ SOFTWARE.{clr.reset}\
 {clr.amarillo}Error message:{clr.reset}
     {err}\
 {act}\
-""")
+""", file=sys.stderr)
             exit_code =  1
         finally:
             __unset__(self)

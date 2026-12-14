@@ -142,10 +142,11 @@ def vanillamod(vm):
 def System32(vm):
     vm.locals["rllsys._io"] = Command(
         geval=-1,
-        gevalnum=3,
+        gevalnum=2,
+        gevalmin=True,
         aevalname="rllsys._io",
         aevalcode="""
-def main(op, command, arg):
+def main(op, command, arg=rll_number(0)):
     import sys
     obj = None
     match str(op):
@@ -166,6 +167,12 @@ def main(op, command, arg):
                         result = sys.stdin.read(int(arg))
 
                     return rll_string(result)
+                case "readable":
+                    return rll_number(1)
+                case "writable":
+                    return rll_number(0)
+                case "close":
+                    sys.stdin.close()
                 case _:
                     raise ValueError(f"Unknown operation for stdin: {command}")
 
@@ -178,6 +185,12 @@ def main(op, command, arg):
                     sys.stdout.write(str(arg))
                 case "read":
                     raise ValueError("Stdout isn't readable")
+                case "readable":
+                    return rll_number(0)
+                case "writable":
+                    return rll_number(1)
+                case "close":
+                    sys.stdout.close()
                 case _:
                     raise ValueError(f"Unknown operation for stdout: {command}")
     

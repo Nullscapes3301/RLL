@@ -51,7 +51,7 @@ def wwget(url, timeout=60):
         sys.exit(1)
 
 def error(msg):
-    print(f"Error: {msg}")
+    print(f"Error: {msg}", file=sys.stderr)
     sys.exit(1)
 
 def testm(manifest):
@@ -75,12 +75,24 @@ def testm(manifest):
         error("Could not find all the expected keys")
     print("Manifest integrity validated")
 
-def main(args, RllOi):
-    if len(args) == 0:
-        print("Usage: rll --rip -install <pkg>")
-        sys.exit(1)
-    base_url = "https://raw.githubusercontent.com/Nullscapes3301/rll_rip_test/refs/heads/main/"
-    package_name = args[0]
+def abort(msg):
+    print(f"Error: {msg}")
+    print("Warning: saved files wouldn't be erased")
+    print("Warning: if not aborted the program will continue anyway")
+    if sys.rll_auto_pkg:
+        print("Abort installation(y/N): y")
+        r = "y"
+    else:
+        r = input("Abort installation(y/N): ")
+    if r != "N":
+        error("Instalation aborted")
+
+def main(package_name:str, rdir:str, base_url:str|None, auto:bool):
+    if base_url is None:
+        error("The installer doesn't have an specified URL to download.")
+    if auto:
+        print("Auto-mode activated, all inputs will be answered by the system.")
+    sys.rll_auto_pkg = auto
     def link(file):
         return f"{base_url}{package_name}/{file}"
     def wget(file):
@@ -99,19 +111,36 @@ def main(args, RllOi):
         manifest = json.loads(rawmanifest)
     except json.JSONDecodeError:
         error("Could not decode the manifest")
+    del rawmanifest
     testm(manifest)
     pkgname = manifest["pkgname"]
     pkg_files = manifest["pkgfiles"]
     mk_dir = manifest["pkgdir"]
-    rdir = RllOi(warn=False).stdlib_path
+
+    print( "Module information:")
+    print(f"  Specified module name: {pkgname}")
+    print(f"  Package files:")
+    for file in pkg_files:
+        print(f"   File: {file}")
+    print( "End of module information")
 
     if mk_dir:
+        print("Warning: A individual directory will be created to contain the package")
         dir = os.path.join(
             rdir,
             pkgname
         )
     else:
         dir = rdir
+
+    if auto:
+        r = "y"
+        print("Install module(y/N): y")
+    else:
+        r = input("Install module(y/N): ")
+    if not r.lower() == "y":
+        error("Installation canceled.")
+    del r
 
     if not os.path.exists(rdir):
         error(f'Could not find the directory to install: "{dir}"')
@@ -126,9 +155,21 @@ def main(args, RllOi):
 
     for file in pkg_files:
         try:
-            if file.startswith("/"):
-                file = file[1:]
+            file = file.lstrip("/\\")
             fil = os.path.join(dir, file)
+            if os.path.isabs(file): # Usar fil crea una abspath y esto siempre saltaria
+                abort(f"File is an absolute path: {file}")
+
+            import re
+            parts = re.split(r"\/", file)
+            if ".." in parts:
+                abort(f"Path has some parent directory: {file}")
+
+            parent = os.path.dirname(fil)
+            if parent and not os.path.exists(parent):
+                print(f"Creating directories: {parent}")
+                os.makedirs(parent, exist_ok=True)
+
             with open(fil, "w") as f:
                 cont = wget(file)
                 print(f'Saving "{file}" as "{fil}"')
@@ -137,12 +178,6 @@ def main(args, RllOi):
                 )
                 print(f'File "{file}" downloaded successfully as "{fil}"')
         except OSError as err:
-            print(f"Error: {err}")
-            print("Warning: saved files wouldn't be erased")
-            r = input("Abort installation(y/N): ")
-            if r == "N":
-                continue
-            else:
-                error("Instalation aborted")
+            abort(err)
 
     print(f"¡Package {pkgname} installed successfully!")

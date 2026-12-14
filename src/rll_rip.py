@@ -162,7 +162,28 @@ Module bytes: {modinf['bytes']}\
                     def writable(self):
                         return True
                 sys.stdout = NoOut()
-            rll_rip_install.main(argv[1:], RllOi)
+
+            url = None #"https://raw.githubusercontent.com/Nullscapes3301/rll_rip_test/refs/heads/main/"
+            read_from = False
+            if len(argv) == 1:
+                rll_rip_install.error("Expected more arguments, try rll --rip -? to get help")
+            for arg in argv[2:]:
+                if read_from:
+                    url = arg
+                    read_from = False
+                elif arg == "-from":
+                    read_from = True
+                else:
+                    rll_rip_install.error(f"Unknown console option: {arg}")
+            try:
+                rll_rip_install.main(
+                                package_name=argv[1],
+                                rdir=RllOi(warn=False).stdlib_path,
+                                base_url=url,
+                                auto=("-a" in argv)
+                                )
+            except KeyboardInterrupt:
+                rll_rip_install.abort("KeyboardInterrupt")
 
         case "-uninstall":
             temp = RllOi(warn=False)
@@ -182,6 +203,7 @@ Module bytes: {modinf['bytes']}\
 
             if f"{module}.rkll" in tungs:
                 try:
+                    module = f"{module}.rkll"
                     try:
                         os.remove(os.path.join(temp.stdlib_path, module))
                     except:
@@ -194,6 +216,7 @@ Module bytes: {modinf['bytes']}\
                     sys.exit(1)
             elif f"{module}.rdll" in tungs:
                 try:
+                    module = f"{module}.rdll"
                     try:
                         os.remove(os.path.join(temp.stdlib_path, module))
                     except:
@@ -227,14 +250,15 @@ Module bytes: {modinf['bytes']}\
             print("""\
 RLL RIP Usage:
 rll --rip <command> [ arg ]
--install <pkg> [ -q ]    Install a package
-                 -q       Silent mode
--uninstall <pkg>         Uninstall a package
--search <pkg>            Search for a module
--list [ -b | -p ]        List installed modules
-        -b                Without format
-        -p                Don't hide extension
--?                       Show this message\
+-install <pkg> [ -q | -a ] [ -from <url>]    Install a package
+                 -q                            Silent mode
+                 -a                            Auto mode
+-uninstall <pkg>                              Uninstall a package
+-search <pkg>                                 Search for a module
+-list [ -b | -p ]                             List installed modules
+        -b                                     Without format
+        -p                                     Don't hide extensions
+-?                                            Show this message\
 """)
         case _:
             print(f"Unknown option: {argv[0]}")
