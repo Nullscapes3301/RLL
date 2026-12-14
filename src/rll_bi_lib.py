@@ -37,7 +37,9 @@ def vanillamod(vm):
 
 (func "printf" "texts"
 {
-    (rllsys._io "stdout" "write" (call "concat" texts))
+    (rllsys._io "stdout" "write"
+        (call "concat" texts)
+    )
 })
 
 (func "print" "texts"
@@ -113,15 +115,19 @@ def vanillamod(vm):
     (return ret)
 })
 
-(func "concat" "args"
+(func "joinl" ["sep" "list"]
 {
     (set "ret" "")
-    (for "arg" args
+    (for "i" list
     {
-        (set "ret" (join "" ret arg))
+        (set "ret" (join sep ret i))
     })
     (return ret)
 })
+
+(func "concat" "args"
+    (joinl "" args)
+)
 
 (func "pop" ["list"]
 {

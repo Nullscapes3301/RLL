@@ -151,20 +151,10 @@ Module bytes: {modinf['bytes']}\
 
         case "-install":
             import rll_rip_install
-            if "-q" in argv:
-                class NoOut:
-                    def write(self, text):
-                        pass
-                    def flush(self):
-                        pass
-                    def isatty(self):
-                        return False
-                    def writable(self):
-                        return True
-                sys.stdout = NoOut()
 
             url = None #"https://raw.githubusercontent.com/Nullscapes3301/rll_rip_test/refs/heads/main/"
             read_from = False
+            auto = False
             if len(argv) == 1:
                 rll_rip_install.error("Expected more arguments, try rll --rip -? to get help")
             for arg in argv[2:]:
@@ -173,6 +163,19 @@ Module bytes: {modinf['bytes']}\
                     read_from = False
                 elif arg == "-from":
                     read_from = True
+                elif arg == "-a":
+                    auto = True
+                elif arg == "-q":
+                    class NoOut:
+                        def write(self, text):
+                            pass
+                        def flush(self):
+                            pass
+                        def isatty(self):
+                            return False
+                        def writable(self):
+                            return True
+                    sys.stdout = NoOut()
                 else:
                     rll_rip_install.error(f"Unknown console option: {arg}")
             try:
@@ -180,7 +183,7 @@ Module bytes: {modinf['bytes']}\
                                 package_name=argv[1],
                                 rdir=RllOi(warn=False).stdlib_path,
                                 base_url=url,
-                                auto=("-a" in argv)
+                                auto=auto
                                 )
             except KeyboardInterrupt:
                 rll_rip_install.abort("KeyboardInterrupt")
@@ -250,8 +253,8 @@ Module bytes: {modinf['bytes']}\
             print("""\
 RLL RIP Usage:
 rll --rip <command> [ arg ]
--install <pkg> [ -q | -a ] [ -from <url>]    Install a package
-                 -q                            Silent mode
+-install <pkg> [ -q | -a | -from <url> ]      Install a package
+                 -q                            Silent mode (Not recomended)
                  -a                            Auto mode
 -uninstall <pkg>                              Uninstall a package
 -search <pkg>                                 Search for a module

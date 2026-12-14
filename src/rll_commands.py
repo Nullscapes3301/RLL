@@ -744,17 +744,6 @@ def main(_code, *args):
     )
     """),
 
-"joinl": Command(
-    geval=-1,
-    aevalname="joinl",
-    gevalnum=2,
-    aevalcode="""
-def main(_code, arg):
-    return rll_string(
-        str(_code).join(str(x) for x in arg)
-    )
-    """),
-
 "open": Command(
     geval=-1,
     aevalname="open",
