@@ -149,17 +149,17 @@ class Command(BaseRllObj):
             _original_globals = copy.deepcopy(_vm.globals)
             try:
                 if isinstance(self.__geval__, list): 
-                    evaluated_args = [
-                        _vm.rll_eval(arg) for arg in largs
-                    ]
 
-                    if int(len(evaluated_args)) != int(len(self.__geval__)):
-                        if len(evaluated_args) == 1:
+                    if int(len(largs)) != int(len(self.__geval__)):
+                        if len(largs) == 1:
                             s = ""
                         else:
                             s = "s"
-                        raise ArgumentsFault(f"Function {self.__aevalname__} got {len(evaluated_args)} argument{s}, expected {len(self.__geval__)}")
+                        raise ArgumentsFault(f"Function {self.__aevalname__} got {len(largs)} argument{s}, expected {len(self.__geval__)}")
 
+                    evaluated_args = [
+                        _vm.rll_eval(arg) for arg in largs
+                    ]
                     for r in range(len(self.__geval__)):
                         _vm.globals[str(self.__geval__[r])] = evaluated_args[r]
                 elif isinstance(self.__geval__, str):
@@ -827,6 +827,26 @@ def main(__IoCode):
     return rll_number(
         os.system(str(__IoCode))
     )
+"""
+),
+
+"__iorl.colored": Command(
+    geval=0,
+    aevalname="__iorl.no_color",
+    aevalcode="""
+def main():
+    from rll_oi import colored
+    colored()
+"""
+),
+
+"__iorl.no_color": Command(
+    geval=0,
+    aevalname="__iorl.no_color",
+    aevalcode="""
+def main():
+    from rll_oi import uncolor
+    uncolor()
 """
 ),
 

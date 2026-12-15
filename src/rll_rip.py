@@ -178,12 +178,19 @@ Module bytes: {modinf['bytes']}\
                     sys.stdout = NoOut()
                 else:
                     rll_rip_install.error(f"Unknown console option: {arg}")
+
+            tungtung = "y"
+            try:
+                tungtung = RllOi(warn=False).manifest["ripinsdef"]
+            except RuntimeError:
+                print(f"Warning: RLL manifest hasn't a default answer to quiestions so it will be {repr(tungtung)}")
             try:
                 rll_rip_install.main(
                                 package_name=argv[1],
                                 rdir=RllOi(warn=False).stdlib_path,
                                 base_url=url,
-                                auto=auto
+                                auto=auto,
+                                default=tungtung
                                 )
             except KeyboardInterrupt:
                 rll_rip_install.abort("KeyboardInterrupt")

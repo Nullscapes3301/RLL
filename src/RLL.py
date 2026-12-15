@@ -25,7 +25,7 @@ SOFTWARE.
 
 # @ \
 
-from rll_oi import RllOi
+from rll_oi import RllOi,uncolor
 from sys import argv
 import sys
 from rll_vars import vars
@@ -50,8 +50,9 @@ Options:
 --help                              Show this message
 --?                                 Show this message
 --version                           Show RLL version
---repl [ -q ]                       Start the RLL repl
+--repl [ -q -h ]                    Start the RLL repl
          -q                          No banner at the beginning of the REPL
+         -h                          No colored output
 --rip <command> [ arg ]             RLL packages manager
 --n                                 Nothing
 --N                                 Nothing but exit with code 1
@@ -74,7 +75,7 @@ Options:
             abspath=False
         )
         sys.exit(temp())
-        
+
     case "--version":
         print(f"RLL {vars['__version__']}")
 
@@ -106,6 +107,15 @@ Options:
                     elif x[1] in [")", "]", "}"]:
                         num -= 1
             return num > 0
+        argvs = ("-q", "-h")
+        for arg in argv[2:]:
+            if arg not in argvs:
+                print(f"Unknown REPL modifier: {arg}")
+                print(f"Try rll --? to get help")
+                sys.exit(1)
+        if "-h" in argv:
+            uncolor()
+
         if "-q" in argv:
             pass
         else:

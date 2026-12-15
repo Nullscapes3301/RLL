@@ -33,11 +33,38 @@ from parser import parser
 from rll_commands import __set__,__unset__,commands,DllCommand
 from rll_types import *
 from ctypes import CDLL, c_char_p
-import re
-import decimal
 import json
 
 __all__ = ["RllOi"]
+
+def colored():
+    from rll_types import clr
+    clr.reset = "\033[0m"
+    clr.negro = "\033[1;90m"
+    clr.rojo = "\033[1;91m"
+    clr.verde = "\033[1;92m"
+    clr.amarillo = "\033[1;93m"
+    clr.azul = "\033[1;94m"
+    clr.magenta = "\033[1;95m"
+    clr.cyan = "\033[1;96m"
+    clr.blanco = "\033[1;97m"
+    clr.negrita = "\033[1m"
+    clr.cursiva = "\033[3m"
+    clr.subrayado = "\033[4m"
+
+def uncolor():
+    from rll_types import clr
+    clr.negro = clr.reset
+    clr.rojo = clr.reset
+    clr.verde = clr.reset
+    clr.amarillo = clr.reset
+    clr.azul = clr.reset
+    clr.magenta = clr.reset
+    clr.cyan = clr.reset
+    clr.blanco = clr.reset
+    clr.negrita = clr.reset
+    clr.cursiva = clr.reset
+    clr.subrayado = clr.reset
 
 class FormatError(Exception):pass
 
@@ -353,18 +380,28 @@ SOFTWARE.{clr.reset}\
                 for i in args:
                     # Manejar el comando return que no esta puesto dentro de locals porque es exclusivo
                     # de ciertas funciones
-                    if isinstance(i, list) and i[0] in ("return", "break"):
-                        if i[0] == "return":
-                            ret = self.rll_eval(i[1])
-                            # Ese continue es muy intencional, fue puesto con la intencion de que return
-                            # en los arreglos de comandos NO TERMINEN AUTOMATICAMENTE EL ARREGLO, es un
-                            # comportamiento completamente intencional y documentado. No corresponde a
-                            # ningun error
-                            continue
-                        elif i[0] == "break":
-                            if bool(self.rll_eval(i[1])):
-                                self.actual = old
-                                return ret
+                    if isinstance(i, list) and (i[0] == "return" or i[0] == "break"):
+                        try:
+                            if i[0] == "return":
+                                ret = self.rll_eval(i[1])
+                                # Ese continue es muy intencional, fue puesto con la intencion de que return
+                                # en los arreglos de comandos NO TERMINEN AUTOMATICAMENTE EL ARREGLO, es un
+                                # comportamiento completamente intencional y documentado. No corresponde a
+                                # ningun error
+                                continue
+                            if i[0] == "break":
+                                if bool(self.rll_eval(i[1])):
+                                    self.actual = old
+                                    return ret
+                                continue # Quitarlo provocara NameError
+                        except IndexError:
+                            args = i[1:]
+                            if len(args) == 1:
+                                s = ""
+                            else:
+                                s = "s"
+                            raise ArgumentsFault(f"Function {i[0]} got {len(args)} argument{s}, expected 1")
+
                     self.rll_eval(i)
 
                 self.actual = old

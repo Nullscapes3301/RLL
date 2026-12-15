@@ -30,9 +30,9 @@
     (return ret)
 })
 
-(func "unique" (list "_list ")
+(func "unique" ["_list"]
 {
-    (set "ret" (list) )
+    (set "ret" [] )
     (set "elems" [])
     (for "elem" _list
     {
@@ -58,4 +58,47 @@
         (set "ret" temp)
     })
     (return ret)
+})
+
+(func "minimum" ["list"]
+{
+    (set "ret" 0)
+    (for "i" list
+        (if (< i ret)
+            (set "ret" i)
+            (pass)
+        )
+    )
+    (return ret)
+})
+
+(func "sorted" ["list"]
+{
+    (if (== (len list) 0)
+        (set "son" 1)
+        (set "son" 0)
+    )
+    (return [])
+    (break son)
+    (del "son")
+    (set "sorted" [])
+    (set "min"
+        (getelem 1 list)
+    )
+    (while (> (len list) 0)
+    {
+        (set "min"
+            (minimum list)
+        )
+        (set "place"
+            (where min list)
+        )
+        (print "DEBUG: place = "place)
+        (delelem
+            place
+            list
+        )
+        (append min sorted)
+    })
+    (return sorted)
 })

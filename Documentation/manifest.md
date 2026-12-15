@@ -8,11 +8,13 @@ tenerlo pero no tenerlo afecta cosas como por ejemplo:
 
 Las claves esenciales son:
 
-| Clave   | Descripcion                                          | Valor(defecto) |
-|---------|------------------------------------------------------|----------------|
-| stdlib  | Ruta de la stdlib                                    | ´/Lib          |
-| replab  | Iniciar la repl cuando RLL se ejecuta sin argumentos | true           |
+| Clave     | Descripcion                                          | Valor(defecto)  |
+|-----------|------------------------------------------------------|-----------------|
+| stdlib    | Ruta de la stdlib                                    | ´/Lib           |
+| replab    | Iniciar la repl cuando RLL se ejecuta sin argumentos | true            |
+| message   | Mensaje que mostrar rll --m                          | Welcome to RLL! |
+| ripinsdef | Respuesta por defecto de rip install con -a          | y               |
 
 Recuerda:
 
-* El caracter ´ lo reemplaza por otra cosa dependiendo del contexto
+* El caracter ´ se reemplaza por otra cosa dependiendo del contexto

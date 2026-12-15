@@ -52,7 +52,7 @@ def vanillamod(vm):
 {
     (printf p)
     (set "ua"
-        (rllsys._io "stdin" "read" 0)
+        (rllsys._io "stdin" "readline" 0)
     )
     (return ua)
 })
@@ -167,11 +167,14 @@ def main(op, command, arg=rll_number(0)):
                         raise TypeError(f"Expected a number, not a {arg.__name__}")
 
                     if int(arg) == 0:
-                        result = sys.stdin.readline()
-                        result = result.removesuffix("\\n").removesuffix("\\r")
+                        result = sys.stdin.read()
                     else:
                         result = sys.stdin.read(int(arg))
 
+                    return rll_string(result)
+                case "readline":
+                    result = sys.stdin.readline()
+                    result = result.removesuffix("\\n").removesuffix("\\r")
                     return rll_string(result)
                 case "readable":
                     return rll_number(1)
@@ -193,6 +196,8 @@ def main(op, command, arg=rll_number(0)):
                     raise ValueError("Stdout isn't readable")
                 case "readable":
                     return rll_number(0)
+                case "readline":
+                    raise ValueError("Stdout isn't readable")
                 case "writable":
                     return rll_number(1)
                 case "close":

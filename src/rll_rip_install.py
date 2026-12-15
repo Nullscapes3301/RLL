@@ -80,19 +80,22 @@ def abort(msg):
     print("Warning: saved files wouldn't be erased")
     print("Warning: if not aborted the program will continue anyway")
     if sys.rll_auto_pkg:
-        print("Abort installation(y/N): y")
-        r = "y"
+        r = sys.rll_def_ret
+        print(f"Abort installation(y/N): {r}")
     else:
         r = input("Abort installation(y/N): ")
-    if r != "N":
+    if r.upper() != "N":
         error("Instalation aborted")
 
-def main(package_name:str, rdir:str, base_url:str|None, auto:bool):
+def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
     if base_url is None:
         error("The installer doesn't have an specified URL to download.")
+    if rdir is None:
+        error("The installer doesn't have an specified directory to download.")
     if auto:
-        print("Auto-mode activated, all inputs will be answered by the system.")
+        print(f"Auto-mode activated, all inputs (except confirmation of installation) will be answered '{default}' by the system.")
     sys.rll_auto_pkg = auto
+    sys.rll_def_ret = default
     def link(file):
         return f"{base_url}{package_name}/{file}"
     def wget(file):
@@ -104,7 +107,7 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool):
             return response
         else:
             error("The download returns an unknown object")
-    print(f"Installing {package_name} from {base_url}")
+    print(f"Installing {package_name} from {base_url} inside {rdir}")
     import json
     rawmanifest = wget("rll_manifest.json")
     try:
@@ -155,7 +158,11 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool):
 
     for file in pkg_files:
         try:
-            file = file.lstrip("/\\")
+            try:
+                while file[1] in f"/\\{os.sep}":
+                    del file[1]
+            except IndexError:
+                continue
             fil = os.path.join(dir, file)
             if os.path.isabs(file): # Usar fil crea una abspath y esto siempre saltaria
                 abort(f"File is an absolute path: {file}")
