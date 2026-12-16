@@ -20,7 +20,25 @@
 
 (func "sha256" (list "text")
 {
-    (set "bytes" (utf8 text))
+    (if (inside (type text) ["string" "array"])
+        {
+            (if (istype text "string")
+                (set "bytes" (utf8.encode text))
+                {
+                    (set "bytes" [])
+                    (for "char" text
+                    {
+                        (if (istype char "number")
+                            (pass)
+                            (raise "The array of bytes must have only numbers")
+                        )
+                        (append char bytes)
+                    })
+                }
+            )
+        }
+        (raise (concat "Sha256 cannot convert an " (type text)))
+    )
     (set "original_length" (len bytes))
     (set "bit_length" (* original_length 8))
 

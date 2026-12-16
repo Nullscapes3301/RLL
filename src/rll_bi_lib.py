@@ -33,6 +33,23 @@ def _envenv(vm):
 def vanillamod(vm):
     vm.rll_eval(
         ["exec", rll_string("""
+
+(func "__iorl.color" ["color"]
+    (getelem color (dict
+        ("reset" "\\033[0m")
+        ("negro" "\\033[1;90m")
+        ("rojo" "\\033[1;91m")
+        ("verde" "\\033[1;92m")
+        ("amarillo" "\\033[1;93m")
+        ("azul" "\\033[1;94m")
+        ("magenta" "\\033[1;95m")
+        ("cyan" "\\033[1;96m")
+        ("blanco" "\\033[1;97m")
+        ("negrita" "\\033[1m")
+        ("cursiva" "\\033[3m")
+        ("subrayado" "\\033[4m")
+)))
+        
 (import "rllsys")
 
 (func "printf" "texts"
@@ -88,10 +105,6 @@ def vanillamod(vm):
 })
 
 (func "nop" "nargs" (pass))
-
-(func "eval" ["expr"]
-    expr
-)
 
 (func "lst" ["list"]
 {

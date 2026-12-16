@@ -78,6 +78,12 @@ def rll_rip(RllOi, argv, __file__):
                 print("rll --rip -search <pkg>")
                 sys.exit(1)
 
+            if "-r" in argv:
+                recurs = True
+                modoth = []
+            else:
+                recurs = False
+
             modinf = {
                 "exists": False,
                 "bytes": 0,
@@ -132,6 +138,15 @@ def rll_rip(RllOi, argv, __file__):
                                 "type": son
                             }
 
+                            if modinf["type"] == "Package" and recurs:
+                                for i in os.listdir(modinf["path"]):
+                                    modoth.append(
+                                        {
+                                            "path": f"{modinf['path']}{os.sep}{i}",
+                                            "name": i
+                                        })
+                                    modoth[-1]["type"]= "Package" if os.path.isdir(modoth[-1]["path"]) else "Module"
+
                             break
 
                 except OSError:
@@ -143,16 +158,25 @@ def rll_rip(RllOi, argv, __file__):
 
             print(f"""\
 Module '{module}' information:
-Module path: {modinf['path']}
-Module type: {modinf['type']}
-Module lines: {modinf['lines']}
-Module bytes: {modinf['bytes']}\
+ Module path: {modinf['path']}
+ Module type: {modinf['type']}
+ Module lines: {modinf['lines']}
+ Module bytes: {modinf['bytes']}\
+""")
+            if recurs:
+                if len(modoth) > 0:
+                    print("\nSubmodules information:")
+                for i in modoth:
+                    print(f""" Submodule '{module}{os.sep}{i['name']}' information:
+  Module path: {i['path']}
+  Module type: {i['type']}
 """)
 
         case "-install":
             import rll_rip_install
 
-            url = None #"https://raw.githubusercontent.com/Nullscapes3301/rll_rip_test/refs/heads/main/"
+            url = None
+#    "https://raw.githubusercontent.com/Nullscapes3301/rll_rip_test/refs/heads/main/"
             read_from = False
             auto = False
             if len(argv) == 1:
@@ -180,10 +204,11 @@ Module bytes: {modinf['bytes']}\
                     rll_rip_install.error(f"Unknown console option: {arg}")
 
             tungtung = "y"
-            try:
-                tungtung = RllOi(warn=False).manifest["ripinsdef"]
-            except RuntimeError:
-                print(f"Warning: RLL manifest hasn't a default answer to quiestions so it will be {repr(tungtung)}")
+            if auto:
+                try:
+                    tungtung = RllOi(warn=False).manifest["ripinsdef"]
+                except RuntimeError:
+                    print(f"Warning: RLL manifest hasn't a default answer to quiestions so it will be {repr(tungtung)}")
             try:
                 rll_rip_install.main(
                                 package_name=argv[1],
@@ -264,7 +289,8 @@ rll --rip <command> [ arg ]
                  -q                            Silent mode (Not recomended)
                  -a                            Auto mode
 -uninstall <pkg>                              Uninstall a package
--search <pkg>                                 Search for a module
+-search <pkg> [ -r ]                          Search for a module
+                -r                             Recursive
 -list [ -b | -p ]                             List installed modules
         -b                                     Without format
         -p                                     Don't hide extensions

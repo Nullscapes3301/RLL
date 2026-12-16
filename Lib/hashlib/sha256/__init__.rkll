@@ -23,4 +23,5 @@
 (import "encodings/utf8")
 (import "hashlib/sha256/constants")
 (import "range")
+(import "lists")
 (import "hashlib/sha256/sha256")

@@ -101,7 +101,7 @@ class RllOi: # RLL Official Interpreter
             with open(self.manifest_path, "r", encoding="utf-8") as f:
                 self.manifest = Manifest(json.loads(f.read()))
         except (FileNotFoundError, json.JSONDecodeError):
-            if warn: print("Warning: ¡RLL is running without manifest!")
+            if warn: print(f"{clr.rojo}Warning: ¡RLL is running without manifest!{clr.reset}")
             class Umanifest:
                 def __getitem__(tmp, key):
                     raise RuntimeError("Cannot read manifest")

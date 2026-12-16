@@ -18,7 +18,7 @@
 ; OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ; SOFTWARE.
 
-(func "utf8" (list "text")
+(func "utf8.encode" (list "text")
 {
     (set "bytes" [])
 
