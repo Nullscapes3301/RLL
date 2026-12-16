@@ -20,10 +20,11 @@
     (for "elem" (range (len _list))
     {
         (if (== (getelem elem _list) _what)
-            {
-                (set "ret" elem)
-            }
+            (set "ret" elem)
             (pass)
+        )
+        (return
+            (== ret elem)
         )
     })
 
@@ -62,7 +63,7 @@
 
 (func "minimum" ["list"]
 {
-    (set "ret" 0)
+    (set "ret" (getelem 1 list))
     (for "i" list
         (if (< i ret)
             (set "ret" i)
@@ -93,7 +94,6 @@
         (set "place"
             (where min list)
         )
-        (print "DEBUG: place = "place)
         (delelem
             place
             list

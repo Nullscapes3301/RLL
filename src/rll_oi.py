@@ -367,12 +367,18 @@ SOFTWARE.{clr.reset}\
             opcode = code[0]
             args = code[1:]
 
-            tungs = ""
-            if len(args) > 0:
-                tungs = " ..."
-
-            old = self.actual # En caso de un error en el comando, que no se restaure
-            self.actual = f"({opcode}{tungs})"
+            if opcode == "progn":
+                tungs = ""
+                if len(args) > 0:
+                    tungs = "..."
+                old = self.actual # En caso de un error en el comando, que no se restaure
+                self.actual = f"{{{tungs}}}"
+            else:
+                tungs = ""
+                if len(args) > 0:
+                    tungs = " ..."
+                old = self.actual # En caso de un error en el comando, que no se restaure
+                self.actual = f"({opcode}{tungs})"
 
             # Manejar los bloques de comandos(el parser les pone como progn)
             if opcode == "progn":

@@ -9,7 +9,7 @@ La extension de DLL's oficial de RLL es `*.rdll`
 
 ## Version
 
-RLL 2.50
+RLL 2.55
 
 ## Caracterisicas
 
