@@ -211,12 +211,12 @@ Module '{module}' information:
                     print(f"Warning: RLL manifest hasn't a default answer to quiestions so it will be {repr(tungtung)}")
             try:
                 rll_rip_install.main(
-                                package_name=argv[1],
-                                rdir=RllOi(warn=False).stdlib_path,
-                                base_url=url,
-                                auto=auto,
-                                default=tungtung
-                                )
+                    package_name=argv[1],
+                    rdir=RllOi(warn=False).stdlib_path,
+                    base_url=url,
+                    auto=auto,
+                    default=tungtung
+                )
             except KeyboardInterrupt:
                 rll_rip_install.abort("KeyboardInterrupt")
 

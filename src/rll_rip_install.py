@@ -29,7 +29,7 @@ import sys
 import os
 
 def wwget(url, timeout=60):
-    print(f"Downloading '{url}' with a {timeout} seconds timeout")
+    print(f"Downloading \"{url}\" with a {timeout} seconds timeout")
     try:
         with urllib.request.urlopen(url, timeout=timeout) as response:
             return response.read()
@@ -108,7 +108,7 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
             return response
         else:
             error("The download returns an unknown object")
-    print(f"Installing {package_name} from {base_url} inside {rdir}")
+    print(f"Installing \"{package_name}\" from \"{base_url}\" inside \"{rdir}\"")
     import json
     rawmanifest = wget("rll_manifest.json")
     try:
@@ -123,19 +123,16 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
     pkf_info = manifest["pkginfo"]
 
     print( "Module information:")
-    print(f"  Specified module name: {pkgname}")
-    print( "Module description:")
-    print()
+    print(f" Specified module name: {pkgname}")
+    print( " Module description:")
     tmp = pkf_info.split("\n")
     for line in tmp:
-        print(f"    {line}")
-    print()
-    print(f"  Package files:")
+        print(f"  {line}")
+    del tmp
+    print(f" Package files:")
     for file in pkg_files:
         print(f"   File: {file}")
     print( "End of module information")
-
-    del tmp
 
     if mk_dir:
         print("Warning: A individual directory will be created to contain the package")

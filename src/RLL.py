@@ -57,6 +57,7 @@ Options:
 --n                                 Nothing
 --N                                 Nothing but exit with code 1
 --license                           Show the license
+--L                                 Execute directly a module
 --c <command>                       Execute RLL code in terminal
 --x                                 Show RLL manifest
 --m                                 Show the messsage of the manifest
@@ -67,6 +68,35 @@ Options:
     case "--rip":
         from rll_rip import rll_rip
         rll_rip(RllOi, argv[2:], __file__)
+
+    case "--L":
+        mod = argv[2]
+        tmp = RllOi(warn=False)
+        from rll_types import rll_array
+        tmp.globals["__argv__"] = rll_array([])
+        rdir = tmp.stdlib_path
+        if rdir is None:
+            print("Cannot see the stdlib")
+            sys.exit(1)
+        try:
+            if mod.endswith(".rkll"):
+                son = mod
+            else:
+                son = f"{mod}.rkll"
+            if son not in os.listdir(rdir):
+                print(f"Module not found: {mod}")
+                sys.exit(1)
+            path = os.path.join(rdir, son)
+            with open(path, "r", encoding="utf-8") as f:
+                code = f.read()
+            main = RllOi(prompt=code)
+            main()
+        except UnicodeDecodeError:
+            print("Cannot open file")
+            sys.exit(1)
+        except OSError as err:
+            print(f"OS error: {err}")
+            sys.exit(1)
 
     case "--c":
         temp = RllOi(
@@ -117,7 +147,7 @@ Options:
         else:
             print(f"{clr.negrita}{clr.magenta}RLL {oi.globals['__version__']} on {sys.platform} by {oi.globals['__author__']}")
             print(f"Type '(license)' for more information.{clr.reset}")
-        oi = RllOi(file="<rll-repl>",abspath=False,rec=True,rr=True)
+        oi = RllOi(file="<rll-repl>",abspath=False,rec=True)
         oi.globals["__argv__"] = rll_array([])
         oi.globals["__ps1__"] = rll_string(">>> ")
         oi.globals["__ps2__"] = rll_string("... ")
