@@ -58,10 +58,11 @@ def testm(manifest):
     print("Validating manifest integrity...")
     if not isinstance(manifest, dict):
         error("Invalid manifest: Type of root isn't a dict")
-    ekeys = {"pkgname": str, "pkgfiles": list, "pkgdir": bool}
+    ekeys = {"pkgname": str, "pkgfiles": list, "pkgdir": bool, "pkginfo": str}
     tmp = 0
     for key in manifest:
         if key in ekeys:
+            print(f"Checking key '{key}'")
             tmp += 1
             if not isinstance(manifest[key], ekeys[key]):
                 error(f"Key '{key}' isn't the expected type.")
@@ -119,13 +120,22 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
     pkgname = manifest["pkgname"]
     pkg_files = manifest["pkgfiles"]
     mk_dir = manifest["pkgdir"]
+    pkf_info = manifest["pkginfo"]
 
     print( "Module information:")
     print(f"  Specified module name: {pkgname}")
+    print( "Module description:")
+    print()
+    tmp = pkf_info.split("\n")
+    for line in tmp:
+        print(f"    {line}")
+    print()
     print(f"  Package files:")
     for file in pkg_files:
         print(f"   File: {file}")
     print( "End of module information")
+
+    del tmp
 
     if mk_dir:
         print("Warning: A individual directory will be created to contain the package")
@@ -137,11 +147,11 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
         dir = rdir
 
     if auto:
-        r = "y"
-        print("Install module(y/N): y")
+        r = "Y"
+        print("Install module(Y/n): y")
     else:
-        r = input("Install module(y/N): ")
-    if not r.lower() == "y":
+        r = input("Install module(Y/n): ")
+    if not r == "Y":
         error("Installation canceled.")
     del r
 
@@ -158,11 +168,12 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
 
     for file in pkg_files:
         try:
-            try:
-                while file[1] in f"/\\{os.sep}":
-                    del file[1]
-            except IndexError:
+            if file.strip() == "":
+                print("Warning: Ignored null file")
                 continue
+            while file[0] in ["/", "\\", os.sep]:
+                print(f"Warning: Deleted the first character of filename: '{file}'")
+                file = file[1:]
             fil = os.path.join(dir, file)
             if os.path.isabs(file): # Usar fil crea una abspath y esto siempre saltaria
                 abort(f"File is an absolute path: {file}")

@@ -208,7 +208,7 @@ SOFTWARE.{clr.reset}\
                 self.actual = "<root>"
         except SystemExit:
             raise
-        except BaseException as err:
+        except BaseException as err: # **NO PONER EXCEPTION, DEJAR BASEEXCEPTION**
             if self.raiseerr:
                 raise
             msg = type(err).__name__

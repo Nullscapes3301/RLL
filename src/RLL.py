@@ -117,7 +117,7 @@ Options:
         else:
             print(f"{clr.negrita}{clr.magenta}RLL {oi.globals['__version__']} on {sys.platform} by {oi.globals['__author__']}")
             print(f"Type '(license)' for more information.{clr.reset}")
-        oi = RllOi(file="<rll-repl>",abspath=False,rec=True)
+        oi = RllOi(file="<rll-repl>",abspath=False,rec=True,rr=True)
         oi.globals["__argv__"] = rll_array([])
         oi.globals["__ps1__"] = rll_string(">>> ")
         oi.globals["__ps2__"] = rll_string("... ")

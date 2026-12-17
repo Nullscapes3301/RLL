@@ -175,7 +175,7 @@ Module '{module}' information:
         case "-install":
             import rll_rip_install
 
-            url = None
+            url = "https://raw.githubusercontent.com/Nullscapes3301/rll_rip_test/refs/heads/main/"
 #    "https://raw.githubusercontent.com/Nullscapes3301/rll_rip_test/refs/heads/main/"
             read_from = False
             auto = False
