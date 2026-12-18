@@ -48,6 +48,15 @@ class Command(BaseRllObj):
             gevalnum=0,
             gevalmin=False
         ):
+        # Glosario
+        # geval: relacionado con argumentos:
+            # __geval__
+            # __gevallmin__
+            # __gevalnum__
+        # aeval: relacionado con ejecucion:
+            # __aeval__
+            # __aevalcode__
+            # __aevalname__
         self.__gevalmin__ = gevalmin
         """
         gevalmin es para si mostrar minimum en el traceback de ArgumentsFault
@@ -111,7 +120,7 @@ class Command(BaseRllObj):
 
             """
             Tuve que meter una condicion especifica para cuando __geval__
-            es 0 porque si no comandos como while se rompen y no funcionan
+            es 0 porque si no comandos como while se rompen y no funcionan.
             NO QUITAR
             """
 

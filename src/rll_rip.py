@@ -178,7 +178,6 @@ Module '{module}' information:
             url = "https://raw.githubusercontent.com/Nullscapes3301/rll_rip_test/refs/heads/main/"
 #    "https://raw.githubusercontent.com/Nullscapes3301/rll_rip_test/refs/heads/main/"
             read_from = False
-            auto = False
             if len(argv) == 1:
                 rll_rip_install.error("Expected more arguments, try rll --rip -? to get help")
             for arg in argv[2:]:
@@ -187,8 +186,6 @@ Module '{module}' information:
                     read_from = False
                 elif arg == "-from":
                     read_from = True
-                elif arg == "-a":
-                    auto = True
                 elif arg == "-q":
                     class NoOut:
                         def write(self, text):
@@ -202,32 +199,21 @@ Module '{module}' information:
                     sys.stdout = NoOut()
                 else:
                     rll_rip_install.error(f"Unknown console option: {arg}")
-
-            tungtung = "y"
-            if auto:
-                try:
-                    tungtung = RllOi(warn=False).manifest["ripinsdef"]
-                except RuntimeError:
-                    print(f"Warning: RLL manifest hasn't a default answer to quiestions so it will be {repr(tungtung)}")
             try:
                 rll_rip_install.main(
                     package_name=argv[1],
                     rdir=RllOi(warn=False).stdlib_path,
                     base_url=url,
-                    auto=auto,
-                    default=tungtung
                 )
             except KeyboardInterrupt:
                 rll_rip_install.abort("KeyboardInterrupt")
 
-        case "-uninstall":
-            temp = RllOi(warn=False)
 
-            try:
-                tungs = os.listdir(str(temp.stdlib_path))
-            except:
-                print("Cannot see the stdlib")
-                sys.exit(1)
+        case "-uninstall":
+            import shutil
+            from pathlib import Path
+
+            temp = RllOi(warn=False)
 
             try:
                 module = os.path.splitext(argv[1])[0]
@@ -236,58 +222,59 @@ Module '{module}' information:
                 print("rll --rip -uninstall <pkg>")
                 sys.exit(1)
 
-            if f"{module}.rkll" in tungs:
-                try:
-                    module = f"{module}.rkll"
-                    try:
-                        os.remove(os.path.join(temp.stdlib_path, module))
-                    except:
-                        rmtree(os.path.join(temp.stdlib_path, module))
-                except PermissionError:
-                    print("Access denied.")
-                    sys.exit(1)
-                except:
-                    print("Something failed while removing the module")
-                    sys.exit(1)
-            elif f"{module}.rdll" in tungs:
-                try:
-                    module = f"{module}.rdll"
-                    try:
-                        os.remove(os.path.join(temp.stdlib_path, module))
-                    except:
-                        rmtree(os.path.join(temp.stdlib_path, module))
-                except PermissionError:
-                    print("Access denied.")
-                    sys.exit(1)
-                except:
-                    print("Something failed while removing the module")
-                    sys.exit(1)
-            elif module in tungs:
-                try:
-                    try:
-                        os.remove(os.path.join(temp.stdlib_path, module))
-                    except:
-                        rmtree(os.path.join(temp.stdlib_path, module))
-                except PermissionError:
-                    print("Access denied.")
-                    sys.exit(1)
-                except:
-                    print("Something failed while removing the module")
-                    sys.exit(1)
-            else:
+            stdlib = Path(temp.stdlib_path).resolve()
+
+            # Buscar el módulo o paquete
+            candidates = [
+                stdlib / f"{module}.rkll",
+                stdlib / f"{module}.rdll",
+                stdlib / module
+            ]
+
+            target = next(
+                (p for p in candidates if p.exists() or p.is_symlink()),
+                None
+            )
+
+            if target is None:
                 print("Cannot uninstall module because is not installed")
                 sys.exit(1)
 
-            print(f"Removed module {module} succesfully")
+            # Evitar salir del directorio de bibliotecas
+            if target.parent.resolve() != stdlib:
+                print("Access denied: invalid module path.")
+                sys.exit(1)
+
+            # No seguir enlaces simbólicos
+            if target.is_symlink():
+                print("Access denied: symbolic links are not allowed.")
+                sys.exit(1)
+
+            try:
+                if target.is_dir():
+                    shutil.rmtree(target)
+                else:
+                    target.unlink()
+
+            except PermissionError as e:
+                print(f"Access denied: {e}")
+                sys.exit(1)
+
+            except OSError as e:
+                print(f"Something failed while removing the module: {e}")
+                sys.exit(1)
+
+            print(f"Removed module {module} successfully")
             print("Rest in peace.")
+
 
         case "-?":
             print("""\
 RLL RIP Usage:
 rll --rip <command> [ arg ]
--install <pkg> [ -q | -a | -from <url> ]      Install a package
+-install <pkg> [ -q | -from <url> ]           Install a package
                  -q                            Silent mode (Not recomended)
-                 -a                            Auto mode
+                 -from <url>                   Specify a custom source
 -uninstall <pkg>                              Uninstall a package
 -search <pkg> [ -r ]                          Search for a module
                 -r                             Recursive

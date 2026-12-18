@@ -296,10 +296,14 @@ SOFTWARE.{clr.reset}\
             external_path = os.path.abspath(module_path)
         module_path = external_path
         if os.path.isdir(module_path):
+            old = module_path
             module_path = os.path.join(
                 module_path,
                 "__init__.rkll"
             )
+            if (not os.path.exists(module_path)) and os.path.exists(old):
+                return
+            del old
         elif not module_path.endswith((".rkll", ".rdll")):
             old = module_path
             if os.path.isfile(old + ".rkll"):

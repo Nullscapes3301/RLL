@@ -28,8 +28,22 @@ import urllib.error
 import sys
 import os
 
+class color:
+    reset = "\033[0m"
+    negro = "\033[1;90m"
+    rojo = "\033[1;91m"
+    verde = "\033[1;92m"
+    amarillo = "\033[1;93m"
+    azul = "\033[1;94m"
+    magenta = "\033[1;95m"
+    cyan = "\033[1;96m"
+    blanco = "\033[1;97m"
+    negrita = "\033[1m"
+    cursiva = "\033[3m"
+    subrayado = "\033[4m"
+
 def wwget(url, timeout=60):
-    print(f"Downloading \"{url}\" with a {timeout} seconds timeout")
+    print(f"Downloading {color.cyan}\"{url}\"{color.reset} with a {timeout} seconds timeout")
     try:
         with urllib.request.urlopen(url, timeout=timeout) as response:
             return response.read()
@@ -51,8 +65,11 @@ def wwget(url, timeout=60):
         sys.exit(1)
 
 def error(msg):
-    print(f"Error: {msg}", file=sys.stderr)
+    print(f"{color.rojo}Error: {msg}{color.reset}", file=sys.stderr)
     sys.exit(1)
+
+def warn(msg):
+    print(f"{color.amarillo}Warning: {msg}{color.reset}")
 
 def testm(manifest):
     print("Validating manifest integrity...")
@@ -71,32 +88,30 @@ def testm(manifest):
                     if not isinstance(i, str):
                         error("Some specified file isn't an string")
         else:
-            print(f"Warning: key '{key}' will be ignored")
+            warn(f"key '{key}' will be ignored")
     if tmp != len(ekeys):
         error("Could not find all the expected keys")
-    print("Manifest integrity validated")
+    printc("Manifest integrity validated", clr=color.verde)
 
 def abort(msg):
-    print(f"Error: {msg}")
-    print("Warning: saved files wouldn't be erased")
-    print("Warning: if not aborted the program will continue anyway")
-    if sys.rll_auto_pkg:
-        r = sys.rll_def_ret
-        print(f"Abort installation(y/N): {r}")
-    else:
-        r = input("Abort installation(y/N): ")
+    warn(msg)
+    warn("saved files wouldn't be erased")
+    warn("if not aborted the program will continue anyway")
+    r = input(f"{color.amarillo}Abort installation(y/N): {color.reset}")
     if r.upper() != "N":
         error("Instalation aborted")
 
-def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
+def printc(*text, clr=None):
+    if clr is None:
+        print(*text)
+    else:
+        print(f"{clr}{' '.join(text)}{color.reset}")
+
+def main(package_name:str, rdir:str, base_url:str|None):
     if base_url is None:
         error("The installer doesn't have an specified URL to download.")
     if rdir is None:
         error("The installer doesn't have an specified directory to download.")
-    if auto:
-        print(f"Auto-mode activated, all inputs (except confirmation of installation) will be answered '{default}' by the system.")
-    sys.rll_auto_pkg = auto
-    sys.rll_def_ret = default
     def link(file):
         return f"{base_url}{package_name}/{file}"
     def wget(file):
@@ -108,7 +123,7 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
             return response
         else:
             error("The download returns an unknown object")
-    print(f"Installing \"{package_name}\" from \"{base_url}\" inside \"{rdir}\"")
+    printc(f"Installing \"{package_name}\" from {color.cyan}\"{base_url}\"{color.reset} inside \"{rdir}\"", clr=color.cyan)
     import json
     rawmanifest = wget("rll_manifest.json")
     try:
@@ -123,11 +138,11 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
     pkf_info = manifest["pkginfo"]
 
     print( "Module information:")
-    print(f" Specified module name: {pkgname}")
+    print(f" Specified module name: {color.negrita}{pkgname}{color.reset}")
     print( " Module description:")
     tmp = pkf_info.split("\n")
     for line in tmp:
-        print(f"  {line}")
+        printc(f"  {line}", clr=color.negrita)
     del tmp
     print(f" Package files:")
     for file in pkg_files:
@@ -135,7 +150,7 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
     print( "End of module information")
 
     if mk_dir:
-        print("Warning: A individual directory will be created to contain the package")
+        warn("A individual directory will be created to contain the package")
         dir = os.path.join(
             rdir,
             pkgname
@@ -143,11 +158,7 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
     else:
         dir = rdir
 
-    if auto:
-        r = "Y"
-        print("Install module(Y/n): y")
-    else:
-        r = input("Install module(Y/n): ")
+    r = input("Install module(Y/n): ")
     if not r == "Y":
         error("Installation canceled.")
     del r
@@ -166,10 +177,10 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
     for file in pkg_files:
         try:
             if file.strip() == "":
-                print("Warning: Ignored null file")
+                warn("ignored null file")
                 continue
             while file[0] in ["/", "\\", os.sep]:
-                print(f"Warning: Deleted the first character of filename: '{file}'")
+                warn(f"Deleted the first character of filename: '{file}'")
                 file = file[1:]
             fil = os.path.join(dir, file)
             if os.path.isabs(file): # Usar fil crea una abspath y esto siempre saltaria
@@ -191,8 +202,8 @@ def main(package_name:str, rdir:str, base_url:str|None, auto:bool, default:str):
                 f.write(
                     cont
                 )
-                print(f'File "{file}" downloaded successfully as "{fil}"')
+                printc(f'File "{file}" downloaded successfully as "{fil}"', clr=color.verde)
         except OSError as err:
             abort(err)
 
-    print(f"¡Package {pkgname} installed successfully!")
+    printc(f"¡Package {pkgname} installed successfully!", clr=color.verde)
