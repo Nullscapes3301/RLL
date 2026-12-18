@@ -1,14 +1,12 @@
 # Temporary files
-/tests/*
+/temp
 tempCodeRunnerFile*
-*.bat
-*.exe
-*.c
-*.asm
-temp*
-tmp*
-test*
 *.rdll
+
+# Other
+/tests
+/bat
+/dist
 
 # Python cache
 __pycache__/
